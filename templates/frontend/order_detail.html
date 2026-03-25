@@ -1,0 +1,619 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Details #{{ order.order_number }} - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-detail-page {
+        padding: 40px 0;
+        min-height: 70vh;
+        background: var(--gray-100);
+    }
+    
+    .order-detail-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    /* Delivery Tracking Header */
+    .delivery-header {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .delivery-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-shipped { background: #d4edda; color: #155724; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #ffebee; color: #c62828; }
+    
+    .estimated-delivery {
+        background: #e8f4f8;
+        padding: 16px;
+        border-radius: var(--radius-md);
+        text-align: center;
+    }
+    
+    .estimated-delivery .label {
+        font-size: 13px;
+        color: var(--gray-600);
+        margin-bottom: 4px;
+    }
+    
+    .estimated-delivery .date {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .estimated-delivery .days {
+        font-size: 13px;
+        color: var(--gray-500);
+        margin-top: 4px;
+    }
+    
+    /* Progress Bar */
+    .progress-container {
+        margin: 24px 0;
+    }
+    
+    .progress-bar-bg {
+        background: var(--gray-200);
+        border-radius: 10px;
+        height: 8px;
+        overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+        background: var(--primary);
+        height: 100%;
+        width: 0%;
+        transition: width 0.5s ease;
+        border-radius: 10px;
+    }
+    
+    .progress-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--gray-500);
+    }
+    
+    /* Delivery Timeline */
+    .delivery-timeline {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .timeline-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        color: var(--gray-800);
+    }
+    
+    .timeline-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+    }
+    
+    .timeline-steps::before {
+        content: '';
+        position: absolute;
+        top: 24px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gray-200);
+        z-index: 1;
+    }
+    
+    .timeline-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .step-circle {
+        width: 48px;
+        height: 48px;
+        background: var(--white);
+        border: 2px solid var(--gray-300);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gray-500);
+        position: relative;
+        z-index: 2;
+    }
+    
+    .timeline-step.completed .step-circle {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: var(--white);
+    }
+    
+    .timeline-step.active .step-circle {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--white);
+        box-shadow: 0 0 0 4px rgba(0,102,179,0.2);
+    }
+    
+    .step-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 4px;
+    }
+    
+    .step-desc {
+        font-size: 11px;
+        color: var(--gray-500);
+    }
+    
+    .timeline-step.completed .step-title {
+        color: var(--primary);
+    }
+    
+    /* Tracking Info */
+    .tracking-info {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .tracking-info h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--gray-800);
+    }
+    
+    .tracking-details {
+        background: var(--gray-100);
+        padding: 16px;
+        border-radius: var(--radius-md);
+    }
+    
+    .tracking-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .tracking-row:last-child {
+        margin-bottom: 0;
+    }
+    
+    .tracking-label {
+        font-weight: 500;
+        color: var(--gray-600);
+    }
+    
+    .tracking-value {
+        font-weight: 500;
+        color: var(--gray-800);
+    }
+    
+    .tracking-link {
+        color: var(--primary);
+        text-decoration: none;
+    }
+    
+    .tracking-link:hover {
+        text-decoration: underline;
+    }
+    
+    /* Order Items */
+    .order-items-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .order-items-card h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--gray-800);
+    }
+    
+    .order-item {
+        display: flex;
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    
+    .item-image {
+        width: 80px;
+        height: 80px;
+        background: var(--gray-100);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: var(--gray-800);
+    }
+    
+    .item-meta {
+        font-size: 13px;
+        color: var(--gray-500);
+        margin-bottom: 8px;
+    }
+    
+    .item-price {
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .item-total {
+        font-weight: 600;
+        color: var(--primary);
+        white-space: nowrap;
+    }
+    
+    /* Shipping Info */
+    .shipping-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .shipping-card h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--gray-800);
+    }
+    
+    .shipping-address {
+        background: var(--gray-100);
+        padding: 16px;
+        border-radius: var(--radius-md);
+    }
+    
+    .shipping-address p {
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: var(--gray-700);
+    }
+    
+    .shipping-address p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .back-link {
+        text-align: center;
+        margin-top: 24px;
+    }
+    
+    .back-link a {
+        color: var(--gray-600);
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    .back-link a:hover {
+        color: var(--primary);
+    }
+    
+    @media (max-width: 768px) {
+        .timeline-steps {
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .timeline-steps::before {
+            display: none;
+        }
+        
+        .timeline-step {
+            display: flex;
+            gap: 16px;
+            text-align: left;
+        }
+        
+        .step-circle {
+            margin: 0;
+        }
+        
+        .delivery-status {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .order-item {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .item-image {
+            margin: 0 auto;
+        }
+        
+        .item-total {
+            text-align: center;
+            margin-top: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-detail-page">
+    <div class="container">
+        <div class="order-detail-container">
+            <!-- Delivery Header -->
+            <div class="delivery-header">
+                <div class="delivery-status">
+                    <div>
+                        <h2 style="font-size: 20px; margin-bottom: 4px;">Order #{{ order.order_number }}</h2>
+                        <p style="color: var(--gray-600); font-size: 13px;">Placed on {{ order.created_at|date:"F j, Y" }}</p>
+                    </div>
+                    <div class="status-badge status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </div>
+                </div>
+                
+                <div class="estimated-delivery">
+                    <div class="label">Estimated Delivery</div>
+                    <div class="date">
+                        {% if order.estimated_delivery_date %}
+                            {{ order.estimated_delivery_date|date:"F j, Y" }}
+                        {% else %}
+                            Processing - we'll update soon
+                        {% endif %}
+                    </div>
+                    {% if days_remaining and order.status != 'delivered' %}
+                        <div class="days">
+                            {% if days_remaining > 0 %}
+                                Estimated in {{ days_remaining }} day{{ days_remaining|pluralize }}
+                            {% elif days_remaining == 0 %}
+                                Expected today
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: {{ delivery_progress }}%"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span>Order Placed</span>
+                        <span>Processing</span>
+                        <span>Shipped</span>
+                        <span>Delivered</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Delivery Timeline -->
+            <div class="delivery-timeline">
+                <h3 class="timeline-title">Delivery Timeline</h3>
+                <div class="timeline-steps">
+                    {% for step in delivery_timeline %}
+                    <div class="timeline-step 
+                        {% if forloop.counter0 <= current_step %}completed{% endif %}
+                        {% if forloop.counter0 == current_step %}active{% endif %}">
+                        <div class="step-circle">
+                            {% if forloop.counter0 == 0 %}1
+                            {% elif forloop.counter0 == 1 %}2
+                            {% elif forloop.counter0 == 2 %}3
+                            {% elif forloop.counter0 == 3 %}4
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="step-title">{{ step.title }}</div>
+                            <div class="step-desc">{{ step.description }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Tracking Information -->
+            {% if order.tracking_number %}
+            <div class="tracking-info">
+                <h3>Tracking Information</h3>
+                <div class="tracking-details">
+                    <div class="tracking-row">
+                        <span class="tracking-label">Carrier</span>
+                        <span class="tracking-value">{{ order.courier_name|default:"Processing" }}</span>
+                    </div>
+                    <div class="tracking-row">
+                        <span class="tracking-label">Tracking Number</span>
+                        <span class="tracking-value">{{ order.tracking_number }}</span>
+                    </div>
+                    {% if order.courier_tracking_url %}
+                    <div class="tracking-row">
+                        <span class="tracking-label">Track Package</span>
+                        <span class="tracking-value">
+                            <a href="{{ order.courier_tracking_url }}" target="_blank" class="tracking-link">Track with carrier</a>
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Order Items -->
+            <div class="order-items-card">
+                <h3>Order Items</h3>
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    <div class="item-image">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% elif item.product.image_url %}
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 11px;">
+                            No Image
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">{{ item.product.name }}</div>
+                        <div class="item-meta">Quantity: {{ item.quantity }} | Item ID: {{ item.product.id }}</div>
+                        <div class="item-price">Ksh {{ item.price|floatformat:0 }} each</div>
+                    </div>
+                    <div class="item-total">
+                        Ksh {{ item.total_price|floatformat:0 }}
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--gray-200);">
+                    <div style="display: flex; justify-content: flex-end;">
+                        <div style="text-align: right;">
+                            <div style="margin-bottom: 8px;">
+                                <span style="color: var(--gray-600);">Subtotal:</span>
+                                <span style="font-weight: 500; margin-left: 16px;">Ksh {{ order.total|floatformat:0 }}</span>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <span style="color: var(--gray-600);">Shipping:</span>
+                                <span style="font-weight: 500; margin-left: 16px;">Calculated at checkout</span>
+                            </div>
+                            <div style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 12px;">
+                                <span>Total:</span>
+                                <span style="margin-left: 16px;">Ksh {{ order.total|floatformat:0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipping Information -->
+            <div class="shipping-card">
+                <h3>Shipping Information</h3>
+                <div class="shipping-address">
+                    <p><strong>{{ order.full_name }}</strong></p>
+                    <p>{{ order.address }}</p>
+                    <p>{{ order.city }}</p>
+                    <p><strong>Phone:</strong> {{ order.phone }}</p>
+                    <p><strong>Email:</strong> {{ order.email }}</p>
+                    {% if order.notes %}
+                    <p><strong>Delivery Notes:</strong> {{ order.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="back-link">
+                <a href="{% url 'my_orders' %}">Back to My Orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Format order numbers for display
+    document.addEventListener('DOMContentLoaded', function() {
+        const orderNumber = document.querySelector('h2');
+        if (orderNumber && orderNumber.textContent) {
+            const text = orderNumber.textContent;
+            if (text.length > 30) {
+                orderNumber.textContent = text.substring(0, 30) + '...';
+            }
+        }
+        
+        // Add print functionality (optional)
+        const addPrintButton = () => {
+            const container = document.querySelector('.order-detail-container');
+            if (container && !document.querySelector('.print-btn')) {
+                const printBtn = document.createElement('button');
+                printBtn.textContent = 'Print Order';
+                printBtn.style.cssText = `
+                    background: var(--primary);
+                    color: white;
+                    border: none;
+                    padding: 8px 16px;
+                    border-radius: var(--radius-md);
+                    cursor: pointer;
+                    font-size: 14px;
+                    margin-bottom: 20px;
+                    font-weight: 500;
+                `;
+                printBtn.onclick = () => window.print();
+                container.insertBefore(printBtn, container.firstChild);
+            }
+        };
+        
+        addPrintButton();
+        
+        // Keyboard navigation for back link
+        const backLink = document.querySelector('.back-link a');
+        if (backLink) {
+            backLink.setAttribute('tabindex', '0');
+            backLink.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    window.location.href = this.getAttribute('href');
+                }
+            });
+        }
+    });
+    
+    // Track page view for order details
+    console.log('Order details viewed: {{ order.order_number }}');
+</script>
+{% endblock %}

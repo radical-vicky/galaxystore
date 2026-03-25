@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Status - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-page {
+        min-height: 70vh;
+        padding: 40px 0;
+        background: var(--gray-100);
+    }
+    
+    .status-container {
+        max-width: 600px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .status-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .status-header {
+        padding: 32px;
+    }
+    
+    .status-header.completed {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+    
+    .status-header.processing {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+    }
+    
+    .status-header.failed {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+    
+    .status-header.pending {
+        background: linear-gradient(135deg, #6c757d, #495057);
+    }
+    
+    .status-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 8px;
+    }
+    
+    .status-header p {
+        color: rgba(255,255,255,0.9);
+        font-size: 14px;
+    }
+    
+    .status-content {
+        padding: 32px;
+    }
+    
+    .order-details {
+        background: var(--gray-100);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 24px;
+        text-align: left;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+    
+    .detail-row:last-child {
+        margin-bottom: 0;
+    }
+    
+    .detail-label {
+        font-weight: 500;
+        color: var(--gray-600);
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 24px;
+    }
+    
+    .btn-primary {
+        padding: 12px 28px;
+        background: var(--primary);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        display: inline-block;
+    }
+    
+    .btn-secondary {
+        padding: 12px 28px;
+        background: transparent;
+        border: 1px solid var(--gray-300);
+        color: var(--gray-700);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+    }
+    
+    .btn-secondary:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    
+    .refresh-btn {
+        margin-top: 20px;
+        display: inline-block;
+        padding: 8px 20px;
+        background: none;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
+        color: var(--gray-600);
+        cursor: pointer;
+        font-size: 13px;
+    }
+    
+    @media (max-width: 576px) {
+        .status-content {
+            padding: 24px;
+        }
+        
+        .btn-group {
+            flex-direction: column;
+        }
+        
+        .btn-primary, .btn-secondary {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="status-page">
+    <div class="status-container">
+        <div class="status-card">
+            <div class="status-header {{ payment.status }}">
+                <h1>
+                    {% if payment.status == 'completed' %}
+                        Payment Successful!
+                    {% elif payment.status == 'processing' %}
+                        Processing Payment
+                    {% elif payment.status == 'failed' %}
+                        Payment Failed
+                    {% else %}
+                        Payment Pending
+                    {% endif %}
+                </h1>
+                <p>
+                    {% if payment.status == 'completed' %}
+                        Your payment has been confirmed
+                    {% elif payment.status == 'processing' %}
+                        Please wait while we confirm your payment
+                    {% elif payment.status == 'failed' %}
+                        We couldn't process your payment
+                    {% else %}
+                        Waiting for payment confirmation
+                    {% endif %}
+                </p>
+            </div>
+            
+            <div class="status-content">
+                <div class="order-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Order Number</span>
+                        <span class="detail-value">{{ order.order_number }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Amount Paid</span>
+                        <span class="detail-value">Ksh {{ payment.amount|floatformat:0 }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Method</span>
+                        <span class="detail-value">M-Pesa</span>
+                    </div>
+                    {% if payment.mpesa_receipt_number %}
+                    <div class="detail-row">
+                        <span class="detail-label">Receipt Number</span>
+                        <span class="detail-value">{{ payment.mpesa_receipt_number }}</span>
+                    </div>
+                    {% endif %}
+                    {% if payment.result_desc %}
+                    <div class="detail-row">
+                        <span class="detail-label">Status Message</span>
+                        <span class="detail-value">{{ payment.result_desc }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if payment.status == 'processing' %}
+                    <p style="color: var(--gray-600); font-size: 14px; margin-bottom: 20px;">
+                        Please check your phone for the M-Pesa prompt. Enter your PIN to complete the payment.
+                    </p>
+                    <button onclick="location.reload()" class="refresh-btn">↻ Check Status</button>
+                {% endif %}
+                
+                {% if payment.status == 'failed' %}
+                    <p style="color: var(--danger); font-size: 14px; margin-bottom: 20px;">
+                        {{ payment.result_desc|default:"Payment failed. Please try again." }}
+                    </p>
+                {% endif %}
+                
+                <div class="btn-group">
+                    {% if payment.status == 'completed' %}
+                        <a href="{% url 'order_success' order.order_number %}" class="btn-primary">View Order</a>
+                    {% elif payment.status == 'failed' %}
+                        <a href="{% url 'initiate_mpesa_payment' order.order_number %}" class="btn-primary">Try Again</a>
+                        <a href="{% url 'checkout' %}" class="btn-secondary">Back to Checkout</a>
+                    {% else %}
+                        <a href="{% url 'initiate_mpesa_payment' order.order_number %}" class="btn-primary">Retry Payment</a>
+                        <a href="{% url 'checkout' %}" class="btn-secondary">Back to Checkout</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh if payment is processing
+    {% if payment.status == 'processing' %}
+    setTimeout(function() {
+        location.reload();
+    }, 5000);
+    {% endif %}
+</script>
+{% endblock %}

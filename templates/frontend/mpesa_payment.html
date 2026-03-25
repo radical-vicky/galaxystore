@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}M-Pesa Payment - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-page {
+        min-height: 70vh;
+        padding: 40px 0;
+        background: var(--gray-100);
+    }
+    
+    .payment-container {
+        max-width: 600px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .payment-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+    }
+    
+    .payment-header {
+        background: var(--primary);
+        padding: 24px;
+        color: var(--white);
+        text-align: center;
+    }
+    
+    .payment-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    
+    .payment-header p {
+        font-size: 14px;
+        opacity: 0.85;
+    }
+    
+    .payment-content {
+        padding: 32px;
+    }
+    
+    .order-summary {
+        background: var(--gray-100);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 24px;
+    }
+    
+    .order-summary h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .summary-total {
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 18px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--gray-200);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--gray-700);
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+    
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 8px;
+    }
+    
+    .btn-submit:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    
+    .payment-info {
+        margin-top: 24px;
+        padding: 16px;
+        background: #e8f4f8;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        color: var(--gray-600);
+    }
+    
+    .back-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .back-link a {
+        color: var(--gray-600);
+        text-decoration: none;
+        font-size: 13px;
+    }
+    
+    @media (max-width: 576px) {
+        .payment-content {
+            padding: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-page">
+    <div class="payment-container">
+        <div class="payment-card">
+            <div class="payment-header">
+                <h1>M-Pesa Payment</h1>
+                <p>Complete your purchase securely</p>
+            </div>
+            
+            <div class="payment-content">
+                <div class="order-summary">
+                    <h3>Order Summary</h3>
+                    <div class="summary-row">
+                        <span>Order Number:</span>
+                        <span><strong>{{ order.order_number }}</strong></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Total Amount:</span>
+                        <span><strong>Ksh {{ order.total|floatformat:0 }}</strong></span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Amount to Pay:</span>
+                        <span>Ksh {{ order.total|floatformat:0 }}</span>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="phone_number">M-Pesa Phone Number</label>
+                        <input type="tel" name="phone_number" id="phone_number" 
+                               placeholder="0712345678" required>
+                        <div class="help-text" style="font-size: 12px; color: var(--gray-500); margin-top: 4px;">
+                            Enter the phone number registered with M-Pesa
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Pay with M-Pesa</button>
+                </form>
+                
+                <div class="payment-info">
+                    <p><strong>How to pay:</strong></p>
+                    <ol style="margin-left: 20px; margin-top: 8px;">
+                        <li>Enter your M-Pesa registered phone number</li>
+                        <li>Click "Pay with M-Pesa"</li>
+                        <li>Check your phone for the STK Push prompt</li>
+                        <li>Enter your M-Pesa PIN to complete payment</li>
+                        <li>You will be redirected to the payment status page</li>
+                    </ol>
+                </div>
+                
+                <div class="back-link">
+                    <a href="{% url 'checkout' %}">← Back to Checkout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

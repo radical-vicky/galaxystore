@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verification Sent - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .verification-page {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: var(--gray-100);
+    }
+    
+    .verification-container {
+        max-width: 520px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .verification-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .verification-header {
+        background: var(--primary);
+        padding: 40px 24px;
+        color: var(--white);
+    }
+    
+    .verification-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--white);
+    }
+    
+    .verification-content {
+        padding: 40px 32px;
+    }
+    
+    .verification-content p {
+        color: var(--gray-600);
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 12px 28px;
+        background: var(--primary);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verification-page">
+    <div class="verification-container">
+        <div class="verification-card">
+            <div class="verification-header">
+                <h1>Verify Your Email</h1>
+            </div>
+            
+            <div class="verification-content">
+                <p>We have sent an email to you for verification. Follow the link provided to finalize the signup process. If you do not see the verification email in your main inbox, check your spam folder.</p>
+                <a href="{% url 'account_login' %}" class="btn-primary">Return to Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

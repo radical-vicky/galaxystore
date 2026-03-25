@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Categories - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Page Header */
+    .page-header {
+        background: var(--primary);
+        padding: 48px 0;
+        text-align: center;
+    }
+    
+    .page-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .breadcrumb {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        font-size: 14px;
+    }
+    
+    .breadcrumb li {
+        margin: 0 8px;
+    }
+    
+    .breadcrumb li a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+    
+    .breadcrumb li a:hover {
+        color: var(--white);
+    }
+    
+    .breadcrumb li:not(:last-child):after {
+        content: '/';
+        margin-left: 12px;
+        color: rgba(255,255,255,0.6);
+    }
+    
+    @media (min-width: 768px) {
+        .page-header {
+            padding: 60px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 32px;
+        }
+    }
+    
+    /* Categories Section */
+    .categories {
+        padding: 48px 0;
+    }
+    
+    .section-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 40px;
+        letter-spacing: -0.02em;
+    }
+    
+    @media (min-width: 768px) {
+        .categories {
+            padding: 60px 0;
+        }
+        
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 48px;
+        }
+    }
+    
+    /* Category Grid */
+    .category-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 576px) {
+        .category-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .category-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    /* Category Card */
+    .category-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .category-image {
+        aspect-ratio: 1;
+        background: var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .category-image .placeholder {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--gray-500);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .category-info {
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .category-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 8px;
+    }
+    
+    .category-desc {
+        font-size: 13px;
+        color: var(--gray-500);
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+    
+    .product-count {
+        display: inline-block;
+        background: var(--gray-100);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--primary);
+        margin-bottom: 16px;
+    }
+    
+    .btn-explore {
+        display: inline-block;
+        padding: 8px 20px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-explore:hover {
+        background: var(--primary);
+        color: var(--white);
+        transform: translateY(-1px);
+    }
+    
+    /* Empty State */
+    .no-categories {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .no-categories h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .no-categories p {
+        color: var(--gray-500);
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 12px 28px;
+        background: var(--primary);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+    
+    /* Featured Products Section */
+    .featured-products {
+        background: var(--gray-100);
+        padding: 48px 0;
+    }
+    
+    .featured-products .section-title {
+        margin-bottom: 32px;
+    }
+    
+    .product-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 576px) {
+        .product-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .product-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .featured-products {
+            padding: 60px 0;
+        }
+    }
+    
+    .product-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: block;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .product-image {
+        aspect-ratio: 1;
+        background: var(--gray-100);
+        overflow: hidden;
+    }
+    
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .product-card:hover .product-image img {
+        transform: scale(1.03);
+    }
+    
+    .product-info {
+        padding: 16px;
+    }
+    
+    .product-name {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--gray-800);
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+    
+    .product-price {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 12px;
+    }
+    
+    .btn-view {
+        display: block;
+        padding: 8px 12px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-view:hover {
+        background: var(--primary);
+        color: var(--white);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .category-image .placeholder {
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h2>Product Categories</h2>
+        <ul class="breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>Categories</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<section class="categories">
+    <div class="container">
+        <h2 class="section-title">Browse by Category</h2>
+        
+        {% if categories %}
+        <div class="category-grid">
+            {% for category in categories %}
+            <a href="{% url 'category_products' category.slug %}" class="category-card" data-category-slug="{{ category.slug }}">
+                <div class="category-image">
+                    <div class="placeholder">CATEGORY</div>
+                </div>
+                <div class="category-info">
+                    <h3 class="category-name">{{ category.name }}</h3>
+                    <p class="category-desc">{{ category.description|default:"Explore our collection of products in this category."|truncatechars:80 }}</p>
+                    <div class="product-count">{{ category.get_product_count }} Products</div>
+                    <span class="btn-explore">Explore</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-categories">
+            <h3>No Categories Found</h3>
+            <p>Categories will be added soon. Please check back later!</p>
+            <a href="{% url 'products' %}" class="btn-primary">Shop All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Featured Products (Optional) -->
+{% if featured_products %}
+<section class="featured-products">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="product-grid">
+            {% for product in featured_products %}
+            <a href="{% url 'product_detail' product.slug %}" class="product-card">
+                <div class="product-image">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                    {% elif product.image_url %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 12px;">
+                        No Image
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <div class="product-name">{{ product.name|truncatechars:50 }}</div>
+                    <div class="product-price">Ksh {{ product.price|floatformat:0 }}</div>
+                    <span class="btn-view">View Product</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script>
+    // Category card interaction tracking
+    document.addEventListener('DOMContentLoaded', function() {
+        const categoryCards = document.querySelectorAll('.category-card');
+        categoryCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Track category click (for analytics if needed)
+                const categoryName = this.querySelector('.category-name')?.textContent;
+                if (categoryName && !e.target.classList.contains('btn-explore')) {
+                    // Analytics tracking placeholder
+                    console.log(`Category selected: ${categoryName}`);
+                }
+            });
+        });
+        
+        // Smooth hover effects for explore buttons
+        const exploreButtons = document.querySelectorAll('.btn-explore');
+        exploreButtons.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            btn.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Add keyboard navigation support
+        categoryCards.forEach(card => {
+            card.setAttribute('tabindex', '0');
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,642 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Story - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .story-hero {
+        background: var(--primary);
+        color: var(--white);
+        text-align: center;
+        padding: 80px 0;
+        margin-bottom: 60px;
+    }
+    
+    .story-hero h2 {
+        font-size: 36px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        letter-spacing: -0.02em;
+    }
+    
+    .story-hero p {
+        font-size: 16px;
+        max-width: 700px;
+        margin: 0 auto;
+        opacity: 0.85;
+        line-height: 1.6;
+    }
+    
+    @media (min-width: 768px) {
+        .story-hero {
+            padding: 100px 0;
+        }
+        
+        .story-hero h2 {
+            font-size: 48px;
+        }
+        
+        .story-hero p {
+            font-size: 18px;
+        }
+    }
+    
+    /* Story Sections */
+    .story-section {
+        display: flex;
+        align-items: center;
+        gap: 48px;
+        margin-bottom: 80px;
+    }
+    
+    .story-section.reverse {
+        flex-direction: row-reverse;
+    }
+    
+    .story-content {
+        flex: 1;
+    }
+    
+    .story-image {
+        flex: 1;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+    
+    .story-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    
+    .story-content h2 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 20px;
+        position: relative;
+        padding-bottom: 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .story-content h2:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: var(--primary);
+        border-radius: 2px;
+    }
+    
+    .story-content p {
+        font-size: 16px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        color: var(--gray-600);
+    }
+    
+    .story-content p:last-child {
+        margin-bottom: 0;
+    }
+    
+    @media (max-width: 992px) {
+        .story-section,
+        .story-section.reverse {
+            flex-direction: column;
+            gap: 32px;
+        }
+        
+        .story-content {
+            text-align: center;
+        }
+        
+        .story-content h2:after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    }
+    
+    @media (min-width: 768px) {
+        .story-content h2 {
+            font-size: 32px;
+        }
+        
+        .story-content p {
+            font-size: 17px;
+        }
+    }
+    
+    /* Mission Section */
+    .mission-section {
+        background: var(--gray-100);
+        padding: 60px 0;
+        text-align: center;
+        margin: 60px 0;
+    }
+    
+    .mission-content {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    
+    .mission-content h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--gray-800);
+        letter-spacing: -0.02em;
+    }
+    
+    .mission-content p {
+        font-size: 16px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        color: var(--gray-600);
+    }
+    
+    .mission-content p:last-child {
+        margin-bottom: 0;
+    }
+    
+    @media (min-width: 768px) {
+        .mission-section {
+            padding: 80px 0;
+        }
+        
+        .mission-content h2 {
+            font-size: 36px;
+        }
+        
+        .mission-content p {
+            font-size: 18px;
+        }
+    }
+    
+    /* Section Title */
+    .section-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 48px;
+        letter-spacing: -0.02em;
+    }
+    
+    @media (min-width: 768px) {
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 60px;
+        }
+    }
+    
+    /* Values Section */
+    .values-section {
+        margin: 60px 0;
+    }
+    
+    .values-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 576px) {
+        .values-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .values-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .value-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        text-align: center;
+    }
+    
+    .value-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .value-card h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .value-card p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--gray-600);
+        margin: 0;
+    }
+    
+    /* Timeline Section */
+    .timeline-section {
+        margin: 60px 0;
+        background: var(--gray-100);
+        padding: 60px 0;
+    }
+    
+    .timeline {
+        position: relative;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+    
+    .timeline:before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--primary);
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-left: 48px;
+        margin-bottom: 48px;
+    }
+    
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .timeline-dot {
+        position: absolute;
+        left: 12px;
+        top: 8px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 2px solid var(--white);
+    }
+    
+    .timeline-content {
+        background: var(--white);
+        padding: 24px;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .timeline-year {
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 8px;
+        font-size: 18px;
+    }
+    
+    .timeline-desc {
+        color: var(--gray-600);
+        line-height: 1.6;
+        font-size: 14px;
+        margin: 0;
+    }
+    
+    @media (min-width: 768px) {
+        .timeline:before {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            width: 50%;
+            padding-left: 0;
+            margin-bottom: 60px;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            padding-right: 48px;
+            text-align: right;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            padding-left: 48px;
+            text-align: left;
+        }
+        
+        .timeline-dot {
+            left: auto;
+            right: -7px;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -7px;
+            left: auto;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -7px;
+            right: auto;
+        }
+        
+        .timeline-year {
+            font-size: 20px;
+        }
+        
+        .timeline-desc {
+            font-size: 15px;
+        }
+    }
+    
+    /* Team Section */
+    .team-section {
+        margin: 60px 0;
+    }
+    
+    .team-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 576px) {
+        .team-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .team-grid {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .team-member {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        text-align: center;
+    }
+    
+    .team-member:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .team-member-image {
+        height: 200px;
+        background: var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .team-member-image .initials {
+        font-size: 48px;
+        font-weight: 500;
+        color: var(--gray-500);
+        text-transform: uppercase;
+    }
+    
+    .team-member-info {
+        padding: 20px;
+    }
+    
+    .team-member-name {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: var(--gray-800);
+    }
+    
+    .team-member-role {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .team-member-desc {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--gray-600);
+        margin: 0;
+    }
+    
+    @media (max-width: 768px) {
+        .values-section,
+        .timeline-section,
+        .team-section {
+            margin: 40px 0;
+        }
+        
+        .timeline-section {
+            padding: 40px 0;
+        }
+        
+        .value-card {
+            padding: 20px;
+        }
+        
+        .team-member-image {
+            height: 160px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="story-hero">
+    <div class="container">
+        <h2>Our Story</h2>
+        <p>From a small idea to a leading destination for premium products — this is the journey of Galaxy Store</p>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Story Sections -->
+    <section class="story-section">
+        <div class="story-content">
+            <h2>The Beginning</h2>
+            <p>Galaxy Store was founded in 2020 by a group of technology enthusiasts who believed that exceptional products should be accessible to everyone. What began as a modest online operation has grown into a premier destination for quality electronics and lifestyle products across Kenya.</p>
+            <p>Our founders shared a vision of creating a place where customers could discover the latest innovations while receiving expert guidance and genuine care. We believe that every purchase should be an experience — one that brings joy, enhances daily life, and delivers lasting value.</p>
+        </div>
+        <div class="story-image">
+            <img src="https://images.unsplash.com/photo-1568992687947-868a62a9f521?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=768&q=80" alt="Galaxy Store beginnings">
+        </div>
+    </section>
+
+    <section class="story-section reverse">
+        <div class="story-content">
+            <h2>Growth & Expansion</h2>
+            <p>By 2022, Galaxy Store had established a physical presence in Nairobi's technology district, bringing our curated selection directly to customers. Our team expanded from two founders to a dedicated group of professionals, each committed to excellence in service and product knowledge.</p>
+            <p>We have carefully built relationships with trusted manufacturers and suppliers, ensuring that every product in our collection meets rigorous standards for quality, reliability, and innovation. From cutting-edge electronics to thoughtfully designed accessories, we offer products that truly make a difference.</p>
+        </div>
+        <div class="story-image">
+            <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=768&q=80" alt="Galaxy Store growth">
+        </div>
+    </section>
+</div>
+
+<!-- Mission Section -->
+<section class="mission-section">
+    <div class="container">
+        <div class="mission-content">
+            <h2>Our Mission</h2>
+            <p>To bring exceptional products within reach of every customer, delivering quality, value, and service that exceeds expectations. We believe technology should empower, inspire, and connect.</p>
+            <p>We are committed to building lasting relationships with our customers through integrity, expertise, and genuine care for their needs.</p>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Values Section -->
+    <section class="values-section">
+        <h2 class="section-title">Our Values</h2>
+        <div class="values-grid">
+            <div class="value-card">
+                <h3>Innovation</h3>
+                <p>We continuously seek out the latest technologies and trends to offer products that enhance modern living.</p>
+            </div>
+            <div class="value-card">
+                <h3>Customer First</h3>
+                <p>Every decision we make starts with our customers. Their satisfaction drives everything we do.</p>
+            </div>
+            <div class="value-card">
+                <h3>Quality Assurance</h3>
+                <p>We stand behind every product we sell, ensuring it meets our high standards for performance and durability.</p>
+            </div>
+            <div class="value-card">
+                <h3>Integrity</h3>
+                <p>Honesty and transparency guide our relationships with customers, partners, and each other.</p>
+            </div>
+            <div class="value-card">
+                <h3>Community</h3>
+                <p>We believe in building connections and supporting the communities we serve.</p>
+            </div>
+            <div class="value-card">
+                <h3>Excellence</h3>
+                <p>We strive for excellence in every aspect of our business, from product selection to customer care.</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Timeline Section -->
+<section class="timeline-section">
+    <div class="container">
+        <h2 class="section-title">Our Journey</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2020</div>
+                    <div class="timeline-desc">Galaxy Store founded with a vision to make quality products accessible</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2021</div>
+                    <div class="timeline-desc">Launched e-commerce platform and served first 1,000 customers</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2022</div>
+                    <div class="timeline-desc">Expanded product range to include smart home technology and wearables</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2023</div>
+                    <div class="timeline-desc">Opened first physical location in Nairobi's technology district</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2024</div>
+                    <div class="timeline-desc">Reached 5,000 satisfied customers and grew team to 20 members</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2025</div>
+                    <div class="timeline-desc">Celebrated 10,000 customers and introduced premium product collections</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Team Section -->
+    <section class="team-section">
+        <h2 class="section-title">Leadership</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="team-member-image">
+                    <div class="initials">SJ</div>
+                </div>
+                <div class="team-member-info">
+                    <h3 class="team-member-name">Sarah Johnson</h3>
+                    <p class="team-member-role">Chief Executive Officer</p>
+                    <p class="team-member-desc">Visionary leader dedicated to making technology accessible and meaningful for every customer.</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <div class="team-member-image">
+                    <div class="initials">MC</div>
+                </div>
+                <div class="team-member-info">
+                    <h3 class="team-member-name">Michael Chen</h3>
+                    <p class="team-member-role">Chief Technology Officer</p>
+                    <p class="team-member-desc">Engineering expert passionate about bringing the latest innovations to our customers.</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <div class="team-member-image">
+                    <div class="initials">AO</div>
+                </div>
+                <div class="team-member-info">
+                    <h3 class="team-member-name">Aisha Okonjo</h3>
+                    <p class="team-member-role">Customer Experience Director</p>
+                    <p class="team-member-desc">Ensuring every interaction with Galaxy Store exceeds expectations.</p>
+                </div>
+            </div>
+            <div class="team-member">
+                <div class="team-member-image">
+                    <div class="initials">DK</div>
+                </div>
+                <div class="team-member-info">
+                    <h3 class="team-member-name">David Kimani</h3>
+                    <p class="team-member-role">Product Director</p>
+                    <p class="team-member-desc">Curates our collection to bring customers the finest products available.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

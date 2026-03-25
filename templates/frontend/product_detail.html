@@ -1,0 +1,990 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<style>
+    /* ===================================
+        Professional Product Detail Page
+        Clean, Minimal, No Icons
+    =================================== */
+    
+    /* Banner Area */
+    .banner-area {
+        background: var(--primary);
+        padding: 50px 0;
+        margin-bottom: 50px;
+    }
+    
+    .breadcrumb-banner h1 {
+        font-size: 32px;
+        font-weight: 500;
+        color: var(--white);
+        margin-bottom: 10px;
+    }
+    
+    .breadcrumb-banner nav {
+        font-size: 14px;
+        color: rgba(255,255,255,0.7);
+    }
+    
+    .breadcrumb-banner nav a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+    
+    .breadcrumb-banner nav a:hover {
+        color: var(--white);
+    }
+    
+    .breadcrumb-banner nav span {
+        margin: 0 8px;
+    }
+    
+    /* Product Gallery */
+    .product-gallery {
+        background: var(--white);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .main-image {
+        width: 100%;
+        aspect-ratio: 1;
+        background: var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .main-image img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    
+    .thumbnail-list {
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        border-top: 1px solid var(--gray-200);
+        overflow-x: auto;
+    }
+    
+    .thumbnail {
+        width: 80px;
+        height: 80px;
+        background: var(--gray-100);
+        border-radius: 4px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+    
+    .thumbnail.active {
+        border-color: var(--primary);
+    }
+    
+    .thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Product Info */
+    .product-info {
+        padding-left: 40px;
+    }
+    
+    .product-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 16px;
+        letter-spacing: -0.3px;
+    }
+    
+    .product-price {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .current-price {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .old-price {
+        font-size: 18px;
+        color: var(--gray-500);
+        text-decoration: line-through;
+        margin-left: 12px;
+    }
+    
+    .stock-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 24px;
+    }
+    
+    .in-stock {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .out-of-stock {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .product-meta {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+    
+    .product-meta li {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: 14px;
+        color: var(--gray-700);
+    }
+    
+    .product-meta li strong {
+        color: var(--gray-900);
+        font-weight: 600;
+        width: 100px;
+        display: inline-block;
+    }
+    
+    .product-description {
+        margin: 24px 0;
+        line-height: 1.6;
+        color: var(--gray-700);
+    }
+    
+    /* Quantity Selector */
+    .quantity-section {
+        margin: 24px 0;
+    }
+    
+    .quantity-label {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .qty-btn {
+        width: 40px;
+        height: 40px;
+        background: var(--white);
+        border: 1px solid var(--gray-300);
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .qty-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    
+    .qty-input {
+        width: 70px;
+        height: 40px;
+        text-align: center;
+        border: 1px solid var(--gray-300);
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 500;
+    }
+    
+    .qty-input:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        margin-top: 32px;
+    }
+    
+    .btn-cart {
+        flex: 1;
+        padding: 14px 24px;
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-cart:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    
+    .btn-wishlist {
+        padding: 14px 24px;
+        background: var(--white);
+        border: 1px solid var(--gray-300);
+        border-radius: 4px;
+        font-weight: 500;
+        color: var(--gray-700);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-wishlist:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+    
+    /* Tabs */
+    .product-tabs {
+        margin-top: 60px;
+        padding-top: 40px;
+        border-top: 1px solid var(--gray-200);
+    }
+    
+    .tabs-nav {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid var(--gray-200);
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .tab-link {
+        padding: 12px 24px;
+        background: none;
+        border: none;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--gray-600);
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+    }
+    
+    .tab-link:hover {
+        color: var(--primary);
+    }
+    
+    .tab-link.active {
+        color: var(--primary);
+    }
+    
+    .tab-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--primary);
+    }
+    
+    .tab-pane {
+        display: none;
+        padding: 20px 0;
+    }
+    
+    .tab-pane.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Specifications Table */
+    .specs-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .specs-table tr {
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .specs-table td {
+        padding: 14px 0;
+    }
+    
+    .specs-table td:first-child {
+        width: 200px;
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+    
+    .specs-table td:last-child {
+        color: var(--gray-700);
+    }
+    
+    /* Features List */
+    .features-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .features-list li {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--gray-700);
+    }
+    
+    /* Rating Section */
+    .rating-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+    
+    .rating-score {
+        background: var(--gray-100);
+        padding: 30px;
+        text-align: center;
+        border-radius: 8px;
+    }
+    
+    .rating-score .score {
+        font-size: 48px;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .rating-score .stars {
+        margin: 12px 0;
+        letter-spacing: 2px;
+        font-size: 18px;
+        color: #ffc107;
+    }
+    
+    .rating-distribution {
+        background: var(--gray-100);
+        padding: 30px;
+        border-radius: 8px;
+    }
+    
+    .rating-distribution h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .rating-bar-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    
+    .rating-star-label {
+        width: 60px;
+        font-size: 14px;
+    }
+    
+    .rating-bar {
+        flex: 1;
+        height: 8px;
+        background: var(--gray-300);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .rating-bar-fill {
+        height: 100%;
+        background: #ffc107;
+        border-radius: 4px;
+    }
+    
+    .rating-count {
+        width: 40px;
+        font-size: 13px;
+        color: var(--gray-600);
+        text-align: right;
+    }
+    
+    /* Reviews */
+    .review-card {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .reviewer-name {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+    
+    .review-stars {
+        letter-spacing: 1px;
+        font-size: 13px;
+        color: #ffc107;
+    }
+    
+    .review-date {
+        font-size: 12px;
+        color: var(--gray-500);
+    }
+    
+    .review-comment {
+        color: var(--gray-700);
+        line-height: 1.6;
+    }
+    
+    /* Review Form */
+    .review-form {
+        background: var(--gray-100);
+        padding: 30px;
+        border-radius: 8px;
+        margin-top: 30px;
+    }
+    
+    .review-form h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--gray-700);
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--gray-300);
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+    
+    .star-select {
+        display: flex;
+        gap: 8px;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
+    
+    .star-select input {
+        display: none;
+    }
+    
+    .star-select label {
+        font-size: 24px;
+        color: #ddd;
+        cursor: pointer;
+        transition: color 0.2s;
+        margin: 0;
+    }
+    
+    .star-select label:hover,
+    .star-select label:hover ~ label,
+    .star-select input:checked ~ label {
+        color: #ffc107;
+    }
+    
+    /* Related Products */
+    .related-section {
+        margin-top: 60px;
+        padding-top: 40px;
+        border-top: 1px solid var(--gray-200);
+    }
+    
+    .related-title {
+        font-size: 24px;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 40px;
+        color: var(--gray-800);
+    }
+    
+    .related-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+    
+    .related-card {
+        background: var(--white);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: block;
+    }
+    
+    .related-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .related-image {
+        aspect-ratio: 1;
+        background: var(--gray-100);
+    }
+    
+    .related-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .related-info {
+        padding: 16px;
+    }
+    
+    .related-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--gray-800);
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+    
+    .related-price {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .related-old-price {
+        font-size: 12px;
+        color: var(--gray-500);
+        text-decoration: line-through;
+        margin-left: 8px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .product-info {
+            padding-left: 0;
+            margin-top: 40px;
+        }
+        
+        .related-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .rating-summary {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-wishlist {
+            text-align: center;
+        }
+        
+        .related-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .specs-table td:first-child {
+            width: 120px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="banner-area">
+    <div class="container">
+        <div class="breadcrumb-banner">
+            <h1>{{ product.name }}</h1>
+            <nav>
+                <a href="{% url 'home' %}">Home</a>
+                <span>/</span>
+                <a href="{% url 'products' %}">Shop</a>
+                <span>/</span>
+                <a href="{% url 'products' %}?category={{ product.category_type }}">{{ product.get_category_type_display }}</a>
+                <span>/</span>
+                <span>{{ product.name|truncatechars:40 }}</span>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Product Section -->
+<div class="container">
+    <div class="row">
+        <!-- Gallery -->
+        <div class="col-lg-6" data-aos="fade-right">
+            <div class="product-gallery">
+                <div class="main-image">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" id="main-image">
+                    {% elif product.image_url %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" id="main-image">
+                    {% else %}
+                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                        No Image
+                    </div>
+                    {% endif %}
+                </div>
+                {% if product.variants.exists %}
+                <div class="thumbnail-list">
+                    {% for variant in product.variants.all %}
+                    <div class="thumbnail variant-thumb" data-image="{% if variant.image %}{{ variant.image.url }}{% else %}{{ variant.image_url }}{% endif %}">
+                        <img src="{% if variant.image %}{{ variant.image.url }}{% else %}{{ variant.image_url }}{% endif %}" alt="{{ variant.color_name }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Info -->
+        <div class="col-lg-6" data-aos="fade-left">
+            <div class="product-info">
+                <h1 class="product-title">{{ product.name }}</h1>
+                
+                <div class="product-price">
+                    <span class="current-price">Ksh {{ product.price|floatformat:0 }}</span>
+                    {% if product.old_price %}
+                    <span class="old-price">Ksh {{ product.old_price|floatformat:0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="stock-status {% if product.stock > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                    {% if product.stock > 0 %}
+                    In Stock ({{ product.stock }} units available)
+                    {% else %}
+                    Out of Stock
+                    {% endif %}
+                </div>
+                
+                <ul class="product-meta">
+                    <li><strong>Category</strong> {{ product.get_category_type_display }}</li>
+                    {% if product.brand %}
+                    <li><strong>Brand</strong> {{ product.brand }}</li>
+                    {% endif %}
+                    {% if product.model_number %}
+                    <li><strong>Model</strong> {{ product.model_number }}</li>
+                    {% endif %}
+                </ul>
+                
+                <div class="product-description">
+                    {{ product.description|truncatechars:200 }}
+                </div>
+                
+                <div class="quantity-section">
+                    <label class="quantity-label">Quantity</label>
+                    <div class="quantity-control">
+                        <button class="qty-btn" id="qty-minus">-</button>
+                        <input type="number" id="qty-input" class="qty-input" value="1" min="1" max="{{ product.stock }}">
+                        <button class="qty-btn" id="qty-plus">+</button>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-cart add-to-cart" data-id="{{ product.id }}">Add to Cart</button>
+                    <a href="{% url 'add_to_wishlist' product.id %}" class="btn-wishlist">Add to Wishlist</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="product-tabs">
+        <div class="tabs-nav">
+            <button class="tab-link active" data-tab="description">Description</button>
+            <button class="tab-link" data-tab="specifications">Specifications</button>
+            <button class="tab-link" data-tab="reviews">Reviews ({{ total_reviews|default:"0" }})</button>
+        </div>
+        
+        <!-- Description Tab -->
+        <div class="tab-pane active" id="tab-description">
+            <p>{{ product.description }}</p>
+            
+            {% if features_list %}
+            <h4 style="margin: 24px 0 16px;">Key Features</h4>
+            <ul class="features-list">
+                {% for feature in features_list %}
+                <li>{{ feature }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        
+        <!-- Specifications Tab -->
+        <div class="tab-pane" id="tab-specifications">
+            <table class="specs-table">
+                {% if product.brand %}
+                <tr>
+                    <td>Brand</td>
+                    <td>{{ product.brand }}</td>
+                </tr>
+                {% endif %}
+                {% if product.model_number %}
+                <tr>
+                    <td>Model Number</td>
+                    <td>{{ product.model_number }}</td>
+                </tr>
+                {% endif %}
+                {% if product.warranty %}
+                <tr>
+                    <td>Warranty</td>
+                    <td>{{ product.warranty }}</td>
+                </tr>
+                {% endif %}
+                {% if product.weight %}
+                <tr>
+                    <td>Weight</td>
+                    <td>{{ product.weight }}</td>
+                </tr>
+                {% endif %}
+                {% if product.dimensions %}
+                <tr>
+                    <td>Dimensions</td>
+                    <td>{{ product.dimensions }}</td>
+                </tr>
+                {% endif %}
+                {% for spec in specs_list %}
+                <tr>
+                    <td>Specification</td>
+                    <td>{{ spec }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        
+        <!-- Reviews Tab -->
+        <div class="tab-pane" id="tab-reviews">
+            {% if total_reviews > 0 %}
+            <div class="rating-summary">
+                <div class="rating-score">
+                    <div class="score">{{ average_rating|default:"0" }}</div>
+                    <div class="stars">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= average_rating|default:0 %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </div>
+                    <div>Based on {{ total_reviews }} reviews</div>
+                </div>
+                <div class="rating-distribution">
+                    <h3>Rating Distribution</h3>
+                    {% for star, count in rating_distribution.items %}
+                    <div class="rating-bar-item">
+                        <div class="rating-star-label">{{ star }} ★</div>
+                        <div class="rating-bar">
+                            <div class="rating-bar-fill" style="width: {% widthratio count total_reviews 100 %}%"></div>
+                        </div>
+                        <div class="rating-count">{{ count }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <span class="reviewer-name">{{ review.user.get_full_name|default:review.user.username }}</span>
+                        <div class="review-stars">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="review-date">{{ review.created_at|date:"F j, Y" }}</span>
+                    </div>
+                    <div class="review-comment">{{ review.comment }}</div>
+                </div>
+                {% empty %}
+                <p>No reviews yet. Be the first to review this product!</p>
+                {% endfor %}
+            </div>
+            
+            {% if user.is_authenticated %}
+            <div class="review-form">
+                <h3>Write a Review</h3>
+                <form method="post" action="{% url 'add_review' product.id %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Your Rating</label>
+                        <div class="star-select">
+                            <input type="radio" name="rating" value="5" id="star5"><label for="star5">★</label>
+                            <input type="radio" name="rating" value="4" id="star4"><label for="star4">★</label>
+                            <input type="radio" name="rating" value="3" id="star3"><label for="star3">★</label>
+                            <input type="radio" name="rating" value="2" id="star2"><label for="star2">★</label>
+                            <input type="radio" name="rating" value="1" id="star1"><label for="star1">★</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Review</label>
+                        <textarea name="comment" class="form-control" rows="5" placeholder="Write your review here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-cart">Submit Review</button>
+                </form>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; background: var(--gray-100); border-radius: 8px; margin-top: 30px;">
+                <p>Please <a href="{% url 'account_login' %}">login</a> to write a review.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="related-section">
+        <h2 class="related-title">You May Also Like</h2>
+        <div class="related-grid">
+            {% for related in related_products %}
+            <a href="{% url 'product_detail' related.slug %}" class="related-card">
+                <div class="related-image">
+                    {% if related.image %}
+                    <img src="{{ related.image.url }}" alt="{{ related.name }}">
+                    {% elif related.image_url %}
+                    <img src="{{ related.image_url }}" alt="{{ related.name }}">
+                    {% else %}
+                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                        No Image
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="related-info">
+                    <div class="related-name">{{ related.name|truncatechars:45 }}</div>
+                    <div class="related-price">
+                        Ksh {{ related.price|floatformat:0 }}
+                        {% if related.old_price %}
+                        <span class="related-old-price">Ksh {{ related.old_price|floatformat:0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 600, once: true });
+    
+    // Tab switching
+    document.querySelectorAll('.tab-link').forEach(link => {
+        link.addEventListener('click', () => {
+            const tabId = link.dataset.tab;
+            
+            document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            
+            link.classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        });
+    });
+    
+    // Quantity controls
+    const qtyInput = document.getElementById('qty-input');
+    const qtyMinus = document.getElementById('qty-minus');
+    const qtyPlus = document.getElementById('qty-plus');
+    const maxStock = {{ product.stock|default:"999" }};
+    
+    if (qtyMinus) {
+        qtyMinus.addEventListener('click', () => {
+            let val = parseInt(qtyInput.value);
+            if (val > 1) qtyInput.value = val - 1;
+        });
+    }
+    
+    if (qtyPlus) {
+        qtyPlus.addEventListener('click', () => {
+            let val = parseInt(qtyInput.value);
+            if (val < maxStock) qtyInput.value = val + 1;
+        });
+    }
+    
+    // Variant thumbnails
+    document.querySelectorAll('.variant-thumb').forEach(thumb => {
+        thumb.addEventListener('click', () => {
+            const imgSrc = thumb.dataset.image;
+            const mainImage = document.getElementById('main-image');
+            if (mainImage && imgSrc) {
+                mainImage.src = imgSrc;
+            }
+            document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+        });
+    });
+    
+    // Add to cart - uses base template's addToCart function
+    document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const productId = btn.dataset.id;
+            const quantity = parseInt(qtyInput.value) || 1;
+            if (typeof window.addToCart === 'function') {
+                window.addToCart(productId, quantity, btn);
+            }
+        });
+    });
+</script>
+{% endblock %}

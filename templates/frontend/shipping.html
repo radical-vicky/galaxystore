@@ -1,0 +1,740 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shipping Information - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Page Header */
+    .page-header {
+        background: var(--primary);
+        padding: 48px 0;
+        text-align: center;
+    }
+    
+    .page-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .breadcrumb {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        font-size: 14px;
+    }
+    
+    .breadcrumb li {
+        margin: 0 8px;
+    }
+    
+    .breadcrumb li a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+    
+    .breadcrumb li a:hover {
+        color: var(--white);
+    }
+    
+    .breadcrumb li:not(:last-child):after {
+        content: '/';
+        margin-left: 12px;
+        color: rgba(255,255,255,0.6);
+    }
+    
+    @media (min-width: 768px) {
+        .page-header {
+            padding: 60px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 32px;
+        }
+    }
+    
+    /* Section Title */
+    .section-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 40px;
+        letter-spacing: -0.02em;
+    }
+    
+    @media (min-width: 768px) {
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 48px;
+        }
+    }
+    
+    /* Shipping Options */
+    .shipping-options {
+        padding: 48px 0;
+    }
+    
+    .options-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 768px) {
+        .options-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .option-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        position: relative;
+        border: 1px solid var(--gray-200);
+    }
+    
+    .option-card.featured {
+        border: 2px solid var(--primary);
+        transform: scale(1.02);
+    }
+    
+    .option-card.featured::before {
+        content: 'Most Popular';
+        position: absolute;
+        top: 16px;
+        right: -28px;
+        background: var(--primary);
+        color: var(--white);
+        padding: 4px 32px;
+        font-size: 11px;
+        font-weight: 500;
+        transform: rotate(45deg);
+        width: 120px;
+        text-align: center;
+    }
+    
+    .option-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .option-card.featured:hover {
+        transform: translateY(-4px) scale(1.02);
+    }
+    
+    .option-card h3 {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .option-card .price {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .option-card .delivery-time {
+        display: inline-block;
+        background: var(--gray-100);
+        color: var(--primary);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+    
+    .option-card ul {
+        text-align: left;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .option-card ul li {
+        margin-bottom: 10px;
+        padding-left: 20px;
+        position: relative;
+        color: var(--gray-600);
+        font-size: 14px;
+    }
+    
+    .option-card ul li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: var(--success);
+        font-weight: 600;
+    }
+    
+    /* Shipping Timeline */
+    .shipping-timeline {
+        background: var(--gray-100);
+        padding: 48px 0;
+    }
+    
+    .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    @media (min-width: 768px) {
+        .timeline {
+            flex-direction: row;
+            gap: 20px;
+            max-width: 900px;
+        }
+        
+        .timeline-step {
+            flex: 1;
+        }
+    }
+    
+    .timeline-step {
+        text-align: center;
+    }
+    
+    .step-marker {
+        width: 60px;
+        height: 60px;
+        background: var(--white);
+        border: 2px solid var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        position: relative;
+    }
+    
+    .step-number {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .timeline-step h4 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--gray-800);
+    }
+    
+    .timeline-step p {
+        font-size: 13px;
+        color: var(--gray-600);
+        margin: 0;
+    }
+    
+    /* Shipping Rates Table */
+    .shipping-rates {
+        padding: 48px 0;
+        background: var(--white);
+    }
+    
+    .rates-intro {
+        text-align: center;
+        max-width: 700px;
+        margin: 0 auto 32px;
+        color: var(--gray-600);
+        font-size: 15px;
+    }
+    
+    .shipping-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .shipping-table th,
+    .shipping-table td {
+        padding: 14px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .shipping-table th {
+        background: var(--primary);
+        color: var(--white);
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .shipping-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .shipping-table tr:hover td {
+        background: var(--gray-50);
+    }
+    
+    .shipping-note {
+        background: var(--gray-100);
+        padding: 16px 20px;
+        border-radius: var(--radius-md);
+        margin-top: 24px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--gray-700);
+        border-left: 3px solid var(--primary);
+    }
+    
+    /* Track Order */
+    .track-order {
+        background: var(--primary);
+        color: var(--white);
+        padding: 48px 0;
+        text-align: center;
+    }
+    
+    .track-order h2 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+    
+    .track-order p {
+        font-size: 15px;
+        margin-bottom: 24px;
+        opacity: 0.85;
+    }
+    
+    .track-form {
+        max-width: 500px;
+        margin: 0 auto;
+        display: flex;
+        gap: 12px;
+        flex-direction: column;
+    }
+    
+    @media (min-width: 576px) {
+        .track-form {
+            flex-direction: row;
+        }
+    }
+    
+    .track-input {
+        flex: 1;
+        padding: 14px 18px;
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 15px;
+    }
+    
+    .track-input:focus {
+        outline: none;
+    }
+    
+    .track-btn {
+        padding: 14px 28px;
+        background: var(--accent);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .track-btn:hover {
+        background: #e55a2b;
+        transform: translateY(-1px);
+    }
+    
+    .track-note {
+        margin-top: 16px;
+        font-size: 12px;
+        opacity: 0.7;
+    }
+    
+    /* FAQ Section */
+    .faq-section {
+        padding: 48px 0;
+        background: var(--gray-100);
+    }
+    
+    .faq-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .faq-item {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    
+    .faq-question {
+        padding: 18px 20px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--gray-800);
+        transition: background 0.2s;
+    }
+    
+    .faq-question:hover {
+        background: var(--gray-50);
+    }
+    
+    .faq-icon {
+        font-size: 14px;
+        color: var(--gray-500);
+        transition: transform 0.2s;
+    }
+    
+    .faq-item.active .faq-icon {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        padding: 0 20px;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        color: var(--gray-600);
+        line-height: 1.6;
+        font-size: 14px;
+    }
+    
+    .faq-item.active .faq-answer {
+        padding: 0 20px 20px;
+        max-height: 300px;
+    }
+    
+    @media (max-width: 768px) {
+        .shipping-options {
+            padding: 32px 0;
+        }
+        
+        .option-card.featured {
+            transform: scale(1);
+        }
+        
+        .option-card.featured::before {
+            top: 12px;
+            right: -28px;
+            font-size: 10px;
+            padding: 3px 28px;
+        }
+        
+        .shipping-table {
+            display: block;
+            overflow-x: auto;
+        }
+        
+        .track-order h2 {
+            font-size: 24px;
+        }
+        
+        .faq-question {
+            font-size: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h2>Shipping Information</h2>
+        <ul class="breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>Shipping Info</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Shipping Options -->
+<section class="shipping-options">
+    <div class="container">
+        <h2 class="section-title">Shipping Options</h2>
+        
+        <div class="options-grid">
+            <div class="option-card featured">
+                <h3>Standard Shipping</h3>
+                <div class="price">Ksh 200 - 350</div>
+                <div class="delivery-time">5-8 Business Days</div>
+                <ul>
+                    <li>Track your order</li>
+                    <li>Delivery within Kenya</li>
+                    <li>Signature required</li>
+                </ul>
+            </div>
+            
+            <div class="option-card">
+                <h3>Express Shipping</h3>
+                <div class="price">Ksh 500 - 800</div>
+                <div class="delivery-time">2-3 Business Days</div>
+                <ul>
+                    <li>Priority processing</li>
+                    <li>Real-time tracking</li>
+                    <li>Weekend delivery available</li>
+                </ul>
+            </div>
+            
+            <div class="option-card">
+                <h3>Store Pickup</h3>
+                <div class="price">Free</div>
+                <div class="delivery-time">Ready in 24 hours</div>
+                <ul>
+                    <li>Pick up from our store</li>
+                    <li>No shipping fees</li>
+                    <li>ID required for pickup</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shipping Timeline -->
+<section class="shipping-timeline">
+    <div class="container">
+        <h2 class="section-title">How Shipping Works</h2>
+        <div class="timeline">
+            <div class="timeline-step">
+                <div class="step-marker">
+                    <span class="step-number">1</span>
+                </div>
+                <h4>Order Placed</h4>
+                <p>We receive your order and begin processing</p>
+            </div>
+            
+            <div class="timeline-step">
+                <div class="step-marker">
+                    <span class="step-number">2</span>
+                </div>
+                <h4>Processing</h4>
+                <p>We prepare your items for shipment</p>
+            </div>
+            
+            <div class="timeline-step">
+                <div class="step-marker">
+                    <span class="step-number">3</span>
+                </div>
+                <h4>Dispatched</h4>
+                <p>Your order leaves our warehouse</p>
+            </div>
+            
+            <div class="timeline-step">
+                <div class="step-marker">
+                    <span class="step-number">4</span>
+                </div>
+                <h4>Delivered</h4>
+                <p>Your order arrives at your doorstep</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shipping Rates -->
+<section class="shipping-rates">
+    <div class="container">
+        <h2 class="section-title">Shipping Rates</h2>
+        <p class="rates-intro">We ship to over 4 counties nationwide. Below are estimated delivery times and costs for popular destinations.</p>
+        
+        <table class="shipping-table">
+            <thead>
+                <tr>
+                    <th>Region</th>
+                    <th>Delivery Time</th>
+                    <th>Standard</th>
+                    <th>Express</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Nairobi</strong></td>
+                    <td>3-5 business days</td>
+                    <td>Ksh 200</td>
+                    <td>Ksh 500</td>
+                </tr>
+                <tr>
+                    <td><strong>Kiambu</strong></td>
+                    <td>3-5 business days</td>
+                    <td>Ksh 250</td>
+                    <td>Ksh 550</td>
+                </tr>
+                <tr>
+                    <td><strong>Nyeri</strong></td>
+                    <td>5-8 business days</td>
+                    <td>Ksh 290</td>
+                    <td>Ksh 600</td>
+                </tr>
+                <tr>
+                    <td><strong>Kajiado</strong></td>
+                    <td>5-10 business days</td>
+                    <td>Ksh 350</td>
+                    <td>Ksh 700</td>
+                </tr>
+                <tr>
+                    <td><strong>Mombasa</strong></td>
+                    <td>7-14 business days</td>
+                    <td>Ksh 450</td>
+                    <td>Ksh 850</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="shipping-note">
+            Free standard shipping on orders over Ksh 5,000. Express shipping available for an additional fee.
+        </div>
+    </div>
+</section>
+
+<!-- Track Order -->
+<section class="track-order">
+    <div class="container">
+        <h2>Track Your Order</h2>
+        <p>Enter your order number to track your package</p>
+        <form class="track-form" id="trackOrderForm">
+            <input type="text" id="trackingNumber" class="track-input" placeholder="Enter order number or tracking ID" required>
+            <button type="submit" class="track-btn">Track Order</button>
+        </form>
+        <p class="track-note">You can also track your order by logging into your account and viewing order history.</p>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section">
+    <div class="container">
+        <h2 class="section-title">Shipping FAQs</h2>
+        
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    How long does shipping take?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Standard shipping takes 3-8 business days within Kenya depending on your location. Express shipping takes 2-3 business days. Delivery times vary based on your location and the shipping method selected at checkout.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Do you offer free shipping?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Yes, we offer free standard shipping on all orders over Ksh 5,000 within Kenya. International orders qualify for free shipping at higher thresholds that vary by destination.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Can I track my order?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Yes, once your order has been shipped, you will receive a confirmation email with a tracking number. You can use this tracking number to monitor your package's journey through our website or the courier's tracking system.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    What happens if I'm not home for delivery?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>If you're not available when delivery is attempted, the courier will leave a notification card. You can then arrange for re-delivery or pick up your package from the nearest collection point. Please ensure your contact number is correct to receive delivery updates.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Do you ship internationally?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Currently, we ship within Kenya only. We're working on expanding our international shipping capabilities and will announce when international shipping becomes available.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Can I change my shipping address after placing an order?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>You can change your shipping address within 1 hour of placing your order by contacting our support team. After the order has been processed for shipping, address changes may not be possible.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // FAQ Accordion functionality
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', () => {
+            const item = question.parentNode;
+            item.classList.toggle('active');
+        });
+    });
+    
+    // Track order form submission
+    const trackForm = document.getElementById('trackOrderForm');
+    if (trackForm) {
+        trackForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const trackingNumber = document.getElementById('trackingNumber').value;
+            if (trackingNumber) {
+                alert(`Tracking order #${trackingNumber}. You can also track your order by logging into your account.`);
+            } else {
+                alert('Please enter a valid order number or tracking ID.');
+            }
+        });
+    }
+    
+    // Animate elements on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const timelineSteps = document.querySelectorAll('.timeline-step');
+        timelineSteps.forEach((step, index) => {
+            step.style.opacity = '0';
+            step.style.transform = 'translateY(20px)';
+            step.style.transition = 'all 0.5s ease';
+            setTimeout(() => {
+                step.style.opacity = '1';
+                step.style.transform = 'translateY(0)';
+            }, 200 * index);
+        });
+        
+        const optionCards = document.querySelectorAll('.option-card');
+        optionCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 300 + (100 * index));
+        });
+    });
+</script>
+{% endblock %}

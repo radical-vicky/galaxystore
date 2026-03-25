@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-page {
+        padding: 40px 0;
+        min-height: 60vh;
+        background: var(--gray-100);
+    }
+    
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+    
+    @media (min-width: 992px) {
+        .checkout-grid {
+            grid-template-columns: 2fr 1fr;
+        }
+    }
+    
+    /* Form Sections */
+    .form-section {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .form-section h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--gray-800);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--gray-700);
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0,102,179,0.1);
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    
+    /* Payment Methods */
+    .payment-methods {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .payment-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .payment-option:hover {
+        border-color: var(--primary);
+        background: var(--gray-50);
+    }
+    
+    .payment-option.selected {
+        border-color: var(--primary);
+        background: rgba(0,102,179,0.05);
+    }
+    
+    .payment-option input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .payment-option-content {
+        flex: 1;
+    }
+    
+    .payment-option-content strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 4px;
+    }
+    
+    .payment-option-content p {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin: 0;
+    }
+    
+    /* Order Summary */
+    .order-summary {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+        position: sticky;
+        top: 100px;
+    }
+    
+    .order-summary h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--gray-800);
+    }
+    
+    .order-items {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 20px;
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: 14px;
+    }
+    
+    .order-item-info {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .order-item-name {
+        font-weight: 500;
+        color: var(--gray-800);
+    }
+    
+    .order-item-qty {
+        color: var(--gray-500);
+    }
+    
+    .order-item-price {
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .order-totals {
+        border-top: 1px solid var(--gray-200);
+        padding-top: 16px;
+    }
+    
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: var(--gray-600);
+    }
+    
+    .grand-total {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary);
+        border-top: 1px solid var(--gray-200);
+        padding-top: 16px;
+        margin-top: 12px;
+    }
+    
+    .btn-place-order {
+        width: 100%;
+        padding: 14px 20px;
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 24px;
+    }
+    
+    .btn-place-order:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    
+    .btn-place-order:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Loading State */
+    .btn-loading {
+        position: relative;
+        pointer-events: none;
+    }
+    
+    .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Error State */
+    .error-message {
+        background: #ffebee;
+        color: #c62828;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        margin-bottom: 20px;
+        border: 1px solid #ffcdd2;
+    }
+    
+    .success-message {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        margin-bottom: 20px;
+        border: 1px solid #c8e6c9;
+    }
+    
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        
+        .checkout-page {
+            padding: 32px 0;
+        }
+        
+        .form-section {
+            padding: 20px;
+        }
+        
+        .order-summary {
+            position: relative;
+            top: 0;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .payment-option {
+            padding: 12px;
+        }
+        
+        .order-item {
+            font-size: 13px;
+        }
+        
+        .grand-total {
+            font-size: 16px;
+        }
+        
+        .btn-place-order {
+            padding: 12px 16px;
+            font-size: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="container">
+        <div class="checkout-container">
+            <div class="checkout-grid">
+                <form method="post" id="checkoutForm">
+                    {% csrf_token %}
+                    
+                    <!-- Contact Information -->
+                    <div class="form-section">
+                        <h3>Contact Information</h3>
+                        <div class="form-group">
+                            <label for="full_name">Full Name *</label>
+                            <input type="text" id="full_name" name="full_name" required value="{{ user.get_full_name|default:'' }}" placeholder="Enter your full name">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" name="email" required value="{{ user.email|default:'' }}" placeholder="your@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required placeholder="0712345678">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shipping Address -->
+                    <div class="form-section">
+                        <h3>Shipping Address</h3>
+                        <div class="form-group">
+                            <label for="address">Street Address *</label>
+                            <input type="text" id="address" name="address" required placeholder="Building name, street number">
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city" required placeholder="Nairobi, Mombasa, etc.">
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Order Notes</label>
+                            <textarea id="notes" name="notes" rows="3" placeholder="Special instructions for delivery (optional)"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="form-section">
+                        <h3>Payment Method</h3>
+                        <div class="payment-methods">
+                            <label class="payment-option" data-method="mpesa">
+                                <input type="radio" name="payment_method" value="mpesa" checked>
+                                <div class="payment-option-content">
+                                    <strong>M-Pesa</strong>
+                                    <p>Pay via M-Pesa - Receive payment prompt on your phone</p>
+                                </div>
+                            </label>
+                            
+                            <label class="payment-option" data-method="card">
+                                <input type="radio" name="payment_method" value="card">
+                                <div class="payment-option-content">
+                                    <strong>Credit / Debit Card</strong>
+                                    <p>Visa, Mastercard, American Express</p>
+                                </div>
+                            </label>
+                            
+                            <label class="payment-option" data-method="bank">
+                                <input type="radio" name="payment_method" value="bank">
+                                <div class="payment-option-content">
+                                    <strong>Bank Transfer</strong>
+                                    <p>Direct bank transfer to our account</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+                
+                <!-- Order Summary -->
+                <div class="order-summary">
+                    <h3>Order Summary</h3>
+                    <div class="order-items">
+                        {% for item in cart_items %}
+                        <div class="order-item">
+                            <div class="order-item-info">
+                                <span class="order-item-name">{{ item.product.name }}</span>
+                                <span class="order-item-qty">x{{ item.quantity }}</span>
+                            </div>
+                            <span class="order-item-price">Ksh {{ item.total_price|floatformat:0 }}</span>
+                        </div>
+                        {% empty %}
+                        <div class="order-item">
+                            <span>Your cart is empty</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="order-totals">
+                        <div class="total-row">
+                            <span>Subtotal</span>
+                            <span>Ksh {{ cart.get_total|floatformat:0 }}</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Shipping</span>
+                            <span>Calculated at checkout</span>
+                        </div>
+                        <div class="grand-total">
+                            <span>Total</span>
+                            <span>Ksh {{ cart.get_total|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" form="checkoutForm" class="btn-place-order" id="placeOrderBtn">
+                        Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Payment option selection styling
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+            
+            paymentOptions.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+        
+        // Check if this option is selected by default
+        const radio = option.querySelector('input[type="radio"]');
+        if (radio.checked) {
+            option.classList.add('selected');
+        }
+    });
+    
+    // Form validation and submission
+    const form = document.getElementById('checkoutForm');
+    const submitBtn = document.getElementById('placeOrderBtn');
+    
+    form.addEventListener('submit', function(e) {
+        // Validate full name
+        const fullName = document.getElementById('full_name').value.trim();
+        if (fullName.length < 3) {
+            e.preventDefault();
+            alert('Please enter your full name');
+            document.getElementById('full_name').focus();
+            return false;
+        }
+        
+        // Validate phone number (Kenyan format)
+        const phone = document.getElementById('phone').value.trim();
+        const phoneRegex = /^(07|01|2547|2541)\d{8}$|^\d{10}$/;
+        
+        if (!phoneRegex.test(phone)) {
+            e.preventDefault();
+            alert('Please enter a valid Kenyan phone number (e.g., 0712345678 or 254712345678)');
+            document.getElementById('phone').focus();
+            return false;
+        }
+        
+        // Validate email
+        const email = document.getElementById('email').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('Please enter a valid email address');
+            document.getElementById('email').focus();
+            return false;
+        }
+        
+        // Validate address
+        const address = document.getElementById('address').value.trim();
+        if (address.length < 5) {
+            e.preventDefault();
+            alert('Please enter your full street address');
+            document.getElementById('address').focus();
+            return false;
+        }
+        
+        // Validate city
+        const city = document.getElementById('city').value.trim();
+        if (city.length < 2) {
+            e.preventDefault();
+            alert('Please enter your city');
+            document.getElementById('city').focus();
+            return false;
+        }
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
+        submitBtn.classList.add('btn-loading');
+    });
+    
+    // Format phone number as user types
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 12) value = value.slice(0, 12);
+            this.value = value;
+        });
+    }
+    
+    // Auto-capitalize first letter of names
+    const fullNameInput = document.getElementById('full_name');
+    if (fullNameInput) {
+        fullNameInput.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = this.value.split(' ').map(word => 
+                    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                ).join(' ');
+            }
+        });
+    }
+    
+    // City name formatting
+    const cityInput = document.getElementById('city');
+    if (cityInput) {
+        cityInput.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = this.value.charAt(0).toUpperCase() + this.value.slice(1).toLowerCase();
+            }
+        });
+    }
+    
+    // Prevent double submission
+    let isSubmitting = false;
+    form.addEventListener('submit', function(e) {
+        if (isSubmitting) {
+            e.preventDefault();
+            return false;
+        }
+        isSubmitting = true;
+    });
+    
+    // Handle back button to prevent resubmission
+    if (window.performance && window.performance.navigation.type === 2) {
+        location.reload();
+    }
+</script>
+{% endblock %}

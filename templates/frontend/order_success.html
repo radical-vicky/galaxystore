@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmation - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-success {
+        padding: 60px 0;
+        min-height: 70vh;
+        background: var(--gray-100);
+    }
+    
+    .success-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .success-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 40px;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+        margin-bottom: 24px;
+    }
+    
+    .success-card h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 12px;
+    }
+    
+    .success-card > p {
+        color: var(--gray-600);
+        margin-bottom: 32px;
+    }
+    
+    .order-details {
+        background: var(--gray-100);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        text-align: left;
+    }
+    
+    .order-details div {
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .order-details strong {
+        color: var(--gray-800);
+        width: 110px;
+        display: inline-block;
+    }
+    
+    /* Delivery Info */
+    .delivery-info {
+        background: linear-gradient(135deg, #e8f4f8 0%, #d4eaf0 100%);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        text-align: left;
+    }
+    
+    .delivery-info h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--primary);
+    }
+    
+    .delivery-date {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .delivery-progress {
+        margin-top: 16px;
+    }
+    
+    .progress-bar-bg {
+        background: var(--gray-300);
+        border-radius: 10px;
+        height: 6px;
+        overflow: hidden;
+        margin-bottom: 8px;
+    }
+    
+    .progress-bar-fill {
+        background: var(--primary);
+        height: 100%;
+        width: 10%;
+        border-radius: 10px;
+    }
+    
+    .progress-text {
+        font-size: 12px;
+        color: var(--gray-600);
+    }
+    
+    /* Order Items */
+    .order-items {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .order-items h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--gray-800);
+        text-align: left;
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: 14px;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .order-item-name {
+        font-weight: 500;
+        color: var(--gray-800);
+    }
+    
+    .order-item-price {
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--gray-200);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    /* Shipping Info */
+    .shipping-info {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+        text-align: left;
+    }
+    
+    .shipping-info h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--gray-800);
+    }
+    
+    .shipping-info p {
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: var(--gray-700);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+    }
+    
+    .btn-primary {
+        padding: 12px 28px;
+        background: var(--primary);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+    
+    .btn-outline {
+        padding: 12px 28px;
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-outline:hover {
+        background: var(--primary);
+        color: var(--white);
+    }
+    
+    @media (max-width: 768px) {
+        .success-card {
+            padding: 30px 20px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .order-details strong {
+            width: 100px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-success">
+    <div class="container">
+        <div class="success-container">
+            <div class="success-card">
+                <h1>Thank You for Your Order!</h1>
+                <p>Your order has been successfully placed.</p>
+                
+                <div class="order-details">
+                    <div><strong>Order Number:</strong> {{ order.order_number }}</div>
+                    <div><strong>Date:</strong> {{ order.created_at|date:"F j, Y" }}</div>
+                    <div><strong>Total:</strong> Ksh {{ order.total|floatformat:0 }}</div>
+                </div>
+                
+                <div class="delivery-info">
+                    <h3>📦 Delivery Information</h3>
+                    {% if order.estimated_delivery_date %}
+                    <div class="delivery-date">
+                        Estimated Delivery: {{ order.estimated_delivery_date|date:"F j, Y" }}
+                    </div>
+                    {% if days_remaining and order.status != 'delivered' %}
+                        {% if days_remaining > 0 %}
+                        <p style="color: var(--gray-600); font-size: 13px;">
+                            Your order is expected to arrive in {{ days_remaining }} day{{ days_remaining|pluralize }}
+                        </p>
+                        {% elif days_remaining == 0 %}
+                        <p style="color: var(--success); font-size: 13px; font-weight: 500;">
+                            Your order is expected to arrive today!
+                        </p>
+                        {% endif %}
+                    {% endif %}
+                    <div class="delivery-progress">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 10%"></div>
+                        </div>
+                        <div class="progress-text">Order confirmed - Processing</div>
+                    </div>
+                    {% else %}
+                    <p>Processing - we'll update you with delivery details soon</p>
+                    {% endif %}
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="{% url 'order_detail' order.order_number %}" class="btn-outline">Track Order</a>
+                    <a href="{% url 'products' %}" class="btn-primary">Continue Shopping</a>
+                </div>
+            </div>
+            
+            <div class="order-items">
+                <h3>Order Summary</h3>
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    <span class="order-item-name">{{ item.product.name }} × {{ item.quantity }}</span>
+                    <span class="order-item-price">Ksh {{ item.total_price|floatformat:0 }}</span>
+                </div>
+                {% endfor %}
+                <div class="order-total">
+                    <span>Total</span>
+                    <span>Ksh {{ order.total|floatformat:0 }}</span>
+                </div>
+            </div>
+            
+            <div class="shipping-info">
+                <h3>Shipping Information</h3>
+                <p><strong>{{ order.full_name }}</strong></p>
+                <p>{{ order.address }}</p>
+                <p>{{ order.city }}</p>
+                <p>{{ order.phone }}</p>
+                <p>{{ order.email }}</p>
+                {% if order.delivery_notes %}
+                <p><strong>Delivery Notes:</strong> {{ order.delivery_notes }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="{% url 'my_orders' %}" style="color: var(--gray-600); text-decoration: none; font-size: 13px;">
+                    ← View All Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

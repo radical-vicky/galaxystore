@@ -1,0 +1,657 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Returns & Exchanges - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Page Header */
+    .page-header {
+        background: var(--primary);
+        padding: 48px 0;
+        text-align: center;
+    }
+    
+    .page-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .breadcrumb {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        font-size: 14px;
+    }
+    
+    .breadcrumb li {
+        margin: 0 8px;
+    }
+    
+    .breadcrumb li a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+    
+    .breadcrumb li a:hover {
+        color: var(--white);
+    }
+    
+    .breadcrumb li:not(:last-child):after {
+        content: '/';
+        margin-left: 12px;
+        color: rgba(255,255,255,0.6);
+    }
+    
+    @media (min-width: 768px) {
+        .page-header {
+            padding: 60px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 32px;
+        }
+    }
+    
+    /* Section Title */
+    .section-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 40px;
+        letter-spacing: -0.02em;
+    }
+    
+    @media (min-width: 768px) {
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 48px;
+        }
+    }
+    
+    /* Policy Overview */
+    .policy-overview {
+        padding: 48px 0;
+    }
+    
+    .intro-text {
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto 40px;
+        color: var(--gray-600);
+        font-size: 16px;
+        line-height: 1.6;
+    }
+    
+    .overview-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 576px) {
+        .overview-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .overview-cards {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .overview-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        border: 1px solid var(--gray-200);
+    }
+    
+    .overview-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .overview-card h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .overview-card p {
+        font-size: 14px;
+        color: var(--gray-600);
+        line-height: 1.5;
+        margin: 0;
+    }
+    
+    /* Return Process */
+    .return-process {
+        background: var(--gray-100);
+        padding: 48px 0;
+    }
+    
+    .process-steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 576px) {
+        .process-steps {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .process-steps {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .process-step {
+        text-align: center;
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        transition: all 0.2s;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .process-step:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .step-number {
+        width: 56px;
+        height: 56px;
+        background: var(--primary);
+        color: var(--white);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0 auto 20px;
+    }
+    
+    .process-step h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .process-step p {
+        font-size: 14px;
+        color: var(--gray-600);
+        line-height: 1.5;
+        margin: 0;
+    }
+    
+    /* Policy Details */
+    .policy-details {
+        padding: 48px 0;
+    }
+    
+    .policy-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    @media (min-width: 768px) {
+        .policy-cards {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .policy-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--gray-200);
+    }
+    
+    .policy-card h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--gray-800);
+    }
+    
+    .policy-card ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .policy-card ul li {
+        margin-bottom: 12px;
+        padding-left: 20px;
+        position: relative;
+        color: var(--gray-600);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    .policy-card ul li:before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: var(--primary);
+        font-weight: bold;
+    }
+    
+    /* Initiate Return */
+    .initiate-return {
+        background: var(--gray-100);
+        padding: 48px 0;
+        text-align: center;
+    }
+    
+    .return-options {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    @media (min-width: 768px) {
+        .return-options {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .return-option {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        text-align: center;
+    }
+    
+    .return-option:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .return-option h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .return-option p {
+        font-size: 14px;
+        color: var(--gray-600);
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 10px 24px;
+        background: var(--primary);
+        color: var(--white);
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    
+    .btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        text-decoration: none;
+        color: var(--white);
+    }
+    
+    /* FAQ Section */
+    .faq-section {
+        padding: 48px 0;
+    }
+    
+    .faq-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .faq-item {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        border: 1px solid var(--gray-200);
+    }
+    
+    .faq-question {
+        padding: 18px 20px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--gray-800);
+        transition: background 0.2s;
+    }
+    
+    .faq-question:hover {
+        background: var(--gray-50);
+    }
+    
+    .faq-icon {
+        font-size: 14px;
+        color: var(--gray-500);
+        transition: transform 0.2s;
+    }
+    
+    .faq-item.active .faq-icon {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        padding: 0 20px;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        color: var(--gray-600);
+        line-height: 1.6;
+        font-size: 14px;
+    }
+    
+    .faq-item.active .faq-answer {
+        padding: 0 20px 20px;
+        max-height: 300px;
+    }
+    
+    @media (max-width: 768px) {
+        .policy-overview,
+        .return-process,
+        .policy-details,
+        .initiate-return,
+        .faq-section {
+            padding: 32px 0;
+        }
+        
+        .overview-card,
+        .process-step,
+        .policy-card,
+        .return-option {
+            padding: 24px;
+        }
+        
+        .step-number {
+            width: 48px;
+            height: 48px;
+            font-size: 20px;
+        }
+        
+        .faq-question {
+            font-size: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h2>Returns & Exchanges</h2>
+        <ul class="breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>Returns & Exchanges</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Policy Overview -->
+<section class="policy-overview">
+    <div class="container">
+        <h2 class="section-title">Our Return Policy</h2>
+        <p class="intro-text">At Galaxy Store, we want you to be completely satisfied with your purchase. If you're not happy with your order, we're here to help with our straightforward return and exchange process.</p>
+        
+        <div class="overview-cards">
+            <div class="overview-card">
+                <h3>30-Day Return Window</h3>
+                <p>Return any item within 30 days of delivery for a full refund or exchange.</p>
+            </div>
+            
+            <div class="overview-card">
+                <h3>Easy Returns</h3>
+                <p>Start your return online and print a prepaid shipping label in just a few clicks.</p>
+            </div>
+            
+            <div class="overview-card">
+                <h3>Free Exchanges</h3>
+                <p>Exchange any item for a different size or color at no additional cost.</p>
+            </div>
+            
+            <div class="overview-card">
+                <h3>Full Refunds</h3>
+                <p>Receive a full refund to your original payment method once we process your return.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Return Process -->
+<section class="return-process">
+    <div class="container">
+        <h2 class="section-title">How to Return an Item</h2>
+        
+        <div class="process-steps">
+            <div class="process-step">
+                <div class="step-number">1</div>
+                <h3>Start Your Return</h3>
+                <p>Contact our customer support or login to your account to request a return.</p>
+            </div>
+            
+            <div class="process-step">
+                <div class="step-number">2</div>
+                <h3>Pack Your Item</h3>
+                <p>Place the item in its original packaging with all accessories and tags attached.</p>
+            </div>
+            
+            <div class="process-step">
+                <div class="step-number">3</div>
+                <h3>Print Label</h3>
+                <p>Print the prepaid shipping label we provide and attach it to your package.</p>
+            </div>
+            
+            <div class="process-step">
+                <div class="step-number">4</div>
+                <h3>Ship Your Return</h3>
+                <p>Drop your package at any courier location or schedule a pickup.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Policy Details -->
+<section class="policy-details">
+    <div class="container">
+        <h2 class="section-title">Policy Details</h2>
+        
+        <div class="policy-cards">
+            <div class="policy-card">
+                <h3>Eligible Items</h3>
+                <ul>
+                    <li>Items must be returned within 30 days of delivery</li>
+                    <li>Products must be unused and in original condition</li>
+                    <li>All original packaging and accessories must be included</li>
+                    <li>Tags must still be attached to apparel items</li>
+                    <li>Electronics must be in original sealed packaging</li>
+                </ul>
+            </div>
+            
+            <div class="policy-card">
+                <h3>Non-Returnable Items</h3>
+                <ul>
+                    <li>Opened software and digital downloads</li>
+                    <li>Personalized or custom-made products</li>
+                    <li>Gift cards and vouchers</li>
+                    <li>Products missing serial numbers or UPCs</li>
+                    <li>Items damaged due to misuse</li>
+                </ul>
+            </div>
+            
+            <div class="policy-card">
+                <h3>Refund Processing</h3>
+                <ul>
+                    <li>Refunds processed within 5-7 business days after receipt</li>
+                    <li>Original shipping charges are non-refundable</li>
+                    <li>Refunds issued to original payment method</li>
+                    <li>Store credit available for faster processing</li>
+                    <li>Email confirmation sent once processed</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Initiate Return -->
+<section class="initiate-return">
+    <div class="container">
+        <h2 class="section-title">Initiate a Return</h2>
+        <div class="return-options">
+            <div class="return-option">
+                <h3>Logged In?</h3>
+                <p>If you have an account, you can initiate returns directly from your order history.</p>
+                <a href="{% url 'my_orders' %}" class="btn">View Orders</a>
+            </div>
+            
+            <div class="return-option">
+                <h3>Guest Return</h3>
+                <p>No account? Contact our support team with your order number to start the return process.</p>
+                <a href="{% url 'contact' %}" class="btn">Contact Support</a>
+            </div>
+            
+            <div class="return-option">
+                <h3>Need Help?</h3>
+                <p>Have questions about our return policy? Our support team is ready to assist you.</p>
+                <a href="{% url 'support' %}" class="btn">Support Center</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section">
+    <div class="container">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    How long does the return process take?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Once we receive your return, please allow 5-7 business days for inspection and processing. Refunds are typically issued within 10 business days after approval. You'll receive email updates at each stage of the process.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Who pays for return shipping?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>For defective items or incorrect orders, we cover the return shipping costs. For change-of-mind returns, the customer is responsible for return shipping fees. Prepaid return labels can be purchased from us for a flat fee of Ksh 150.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Can I exchange an item for a different size or color?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Yes, exchanges for different sizes or colors are free of charge. Simply start a return request and select "Exchange" as your option. We'll process the exchange and ship the new item as soon as we receive your return.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    What if my item arrived damaged or defective?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>If you receive a damaged or defective item, please contact us within 7 days of delivery. We'll arrange for a free return and send a replacement immediately. Please include photos of the damage when contacting support.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Can I return items purchased on sale?
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Sale items are eligible for returns within 14 days of delivery. However, clearance items (marked "Final Sale") are non-returnable unless defective. Please check the product page for specific return eligibility.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // FAQ Accordion functionality
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', () => {
+            const item = question.parentNode;
+            item.classList.toggle('active');
+        });
+    });
+    
+    // Animate elements on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const overviewCards = document.querySelectorAll('.overview-card');
+        overviewCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 * index);
+        });
+        
+        const processSteps = document.querySelectorAll('.process-step');
+        processSteps.forEach((step, index) => {
+            step.style.opacity = '0';
+            step.style.transform = 'translateY(20px)';
+            step.style.transition = 'all 0.5s ease';
+            setTimeout(() => {
+                step.style.opacity = '1';
+                step.style.transform = 'translateY(0)';
+            }, 200 + (100 * index));
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,717 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Support Center - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .support-hero {
+        background: var(--primary);
+        color: var(--white);
+        text-align: center;
+        padding: 60px 0;
+        margin-bottom: 48px;
+    }
+    
+    .support-hero h2 {
+        font-size: 32px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        letter-spacing: -0.02em;
+    }
+    
+    .support-hero p {
+        font-size: 16px;
+        max-width: 700px;
+        margin: 0 auto;
+        opacity: 0.85;
+        line-height: 1.6;
+    }
+    
+    @media (min-width: 768px) {
+        .support-hero {
+            padding: 80px 0;
+        }
+        
+        .support-hero h2 {
+            font-size: 40px;
+        }
+        
+        .support-hero p {
+            font-size: 18px;
+        }
+    }
+    
+    /* Search Section */
+    .search-section {
+        background: var(--white);
+        padding: 32px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 48px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .search-box {
+        display: flex;
+        gap: 12px;
+    }
+    
+    .search-box input {
+        flex: 1;
+        padding: 14px 18px;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        transition: all 0.2s;
+    }
+    
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0,102,179,0.1);
+    }
+    
+    .search-box button {
+        padding: 14px 28px;
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .search-box button:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    
+    /* Help Categories */
+    .help-categories {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-bottom: 48px;
+    }
+    
+    @media (min-width: 576px) {
+        .help-categories {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .help-categories {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+    
+    .help-category {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+        text-align: center;
+    }
+    
+    .help-category:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .help-category h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .help-category p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--gray-600);
+        margin-bottom: 20px;
+    }
+    
+    .category-link {
+        display: inline-block;
+        color: var(--primary);
+        font-weight: 500;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s;
+    }
+    
+    .category-link:hover {
+        color: var(--primary-dark);
+        text-decoration: underline;
+    }
+    
+    /* FAQ Section */
+    .faq-section {
+        margin-bottom: 48px;
+    }
+    
+    .section-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 40px;
+        letter-spacing: -0.02em;
+    }
+    
+    @media (min-width: 768px) {
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 48px;
+        }
+    }
+    
+    .faq-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .faq-item {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    
+    .faq-question {
+        padding: 18px 20px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--gray-800);
+        transition: background 0.2s;
+    }
+    
+    .faq-question:hover {
+        background: var(--gray-50);
+    }
+    
+    .faq-icon {
+        font-size: 14px;
+        color: var(--gray-500);
+        transition: transform 0.2s;
+    }
+    
+    .faq-item.active .faq-icon {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        padding: 0 20px;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        color: var(--gray-600);
+        line-height: 1.6;
+        font-size: 14px;
+    }
+    
+    .faq-item.active .faq-answer {
+        padding: 0 20px 20px;
+        max-height: 500px;
+    }
+    
+    /* Status Section */
+    .status-section {
+        background: var(--white);
+        padding: 32px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 48px;
+        text-align: center;
+    }
+    
+    .status-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 28px;
+    }
+    
+    .status-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    @media (min-width: 576px) {
+        .status-cards {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .status-cards {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+    
+    .status-card {
+        padding: 20px;
+        border-radius: var(--radius-md);
+        background: var(--gray-100);
+        text-align: center;
+        border-left: 3px solid;
+    }
+    
+    .status-card.all-operational {
+        border-left-color: var(--success);
+    }
+    
+    .status-card.partial-outage {
+        border-left-color: var(--warning);
+    }
+    
+    .status-name {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--gray-700);
+        font-size: 14px;
+    }
+    
+    .status-value {
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .status-value.operational {
+        color: var(--success);
+    }
+    
+    .status-value.partial-outage {
+        color: var(--warning);
+    }
+    
+    /* Contact Section */
+    .contact-section {
+        background: var(--primary);
+        color: var(--white);
+        padding: 48px 32px;
+        border-radius: var(--radius-lg);
+        margin-bottom: 48px;
+        text-align: center;
+    }
+    
+    .contact-title {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        letter-spacing: -0.02em;
+    }
+    
+    .contact-desc {
+        font-size: 16px;
+        margin-bottom: 32px;
+        opacity: 0.9;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .contact-methods {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    @media (min-width: 576px) {
+        .contact-methods {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            max-width: 600px;
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .contact-methods {
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 800px;
+        }
+    }
+    
+    .contact-method {
+        background: rgba(255,255,255,0.1);
+        padding: 24px;
+        border-radius: var(--radius-md);
+        transition: all 0.2s;
+    }
+    
+    .contact-method:hover {
+        background: rgba(255,255,255,0.15);
+        transform: translateY(-2px);
+    }
+    
+    .contact-method h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    
+    .contact-method p {
+        font-size: 13px;
+        margin-bottom: 16px;
+        opacity: 0.8;
+    }
+    
+    .contact-link {
+        display: inline-block;
+        color: var(--white);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50px;
+        transition: all 0.2s;
+    }
+    
+    .contact-link:hover {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-1px);
+    }
+    
+    @media (max-width: 768px) {
+        .search-section {
+            padding: 24px;
+        }
+        
+        .search-box {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .search-box button {
+            width: 100%;
+        }
+        
+        .help-category {
+            padding: 24px;
+        }
+        
+        .contact-section {
+            padding: 40px 24px;
+        }
+        
+        .contact-title {
+            font-size: 24px;
+        }
+        
+        .faq-icon {
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="support-hero">
+    <div class="container">
+        <h2>Support Center</h2>
+        <p>Find answers to common questions or get in touch with our support team</p>
+    </div>
+</section>
+
+<!-- Search Section -->
+<div class="container">
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="supportSearch" placeholder="Search for help articles..." aria-label="Search support articles">
+            <button id="searchSupportBtn">Search</button>
+        </div>
+    </div>
+</div>
+
+<!-- Help Categories -->
+<div class="container">
+    <div class="help-categories">
+        <div class="help-category">
+            <h3>Shipping & Delivery</h3>
+            <p>Track your order, shipping times, and delivery information</p>
+            <a href="{% url 'shipping' %}" class="category-link">Learn more</a>
+        </div>
+        
+        <div class="help-category">
+            <h3>Returns & Refunds</h3>
+            <p>Learn about our return policy and how to return items</p>
+            <a href="{% url 'returns' %}" class="category-link">Learn more</a>
+        </div>
+        
+        <div class="help-category">
+            <h3>Payment Methods</h3>
+            <p>Information about payment options and security</p>
+            <a href="#" class="category-link">Learn more</a>
+        </div>
+        
+        <div class="help-category">
+            <h3>Account & Orders</h3>
+            <p>Manage your account, orders, and preferences</p>
+            <a href="{% url 'my_account' %}" class="category-link">Learn more</a>
+        </div>
+        
+        <div class="help-category">
+            <h3>Technical Support</h3>
+            <p>Get help with product setup and troubleshooting</p>
+            <a href="#" class="category-link">Learn more</a>
+        </div>
+        
+        <div class="help-category">
+            <h3>Privacy & Security</h3>
+            <p>Learn how we protect your information</p>
+            <a href="{% url 'privacy' %}" class="category-link">Learn more</a>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ Section -->
+<div class="container">
+    <section class="faq-section">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    How long does shipping take?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Standard shipping typically takes 3-5 business days within Kenya. Express shipping options are available for delivery within 1-2 business days. International shipping times vary by destination but generally take 7-14 business days.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    What is your return policy?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>We offer a 30-day return policy for most items in original condition with packaging. Electronics may have specific return conditions. Items must be unused and in original packaging. Proof of purchase is required for all returns.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    How can I track my order?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Once your order ships, you'll receive a confirmation email with a tracking number. You can also track your order by logging into your Galaxy Store account and visiting the Order History section.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Do you offer technical support for products?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Yes, we offer technical support for all products purchased from Galaxy Store. Our support team is available via phone, email, and live chat during business hours. Many products also include manufacturer warranties.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    What payment methods do you accept?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>We accept various payment methods including M-Pesa, Visa, MasterCard, American Express, PayPal, and bank transfers. All payments are processed securely through encrypted channels.</p>
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    Can I change or cancel my order after placing it?
+                    <span class="faq-icon">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>You can cancel or modify your order within 1 hour of placing it. After that, if the order has been processed for shipping, cancellation may not be possible. Please contact our support team immediately if you need to make changes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Status Section -->
+<div class="container">
+    <section class="status-section">
+        <h2 class="status-title">System Status</h2>
+        <div class="status-cards">
+            <div class="status-card all-operational">
+                <div class="status-name">Website</div>
+                <div class="status-value operational">Operational</div>
+            </div>
+            <div class="status-card all-operational">
+                <div class="status-name">Online Orders</div>
+                <div class="status-value operational">Operational</div>
+            </div>
+            <div class="status-card all-operational">
+                <div class="status-name">Payment Processing</div>
+                <div class="status-value operational">Operational</div>
+            </div>
+            <div class="status-card partial-outage">
+                <div class="status-name">Delivery Services</div>
+                <div class="status-value partial-outage">Partial Outage</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Contact Section -->
+<div class="container">
+    <section class="contact-section">
+        <div class="contact-container">
+            <h2 class="contact-title">Still Need Help?</h2>
+            <p class="contact-desc">Our support team is here to assist you with any questions or concerns</p>
+            <div class="contact-methods">
+                <div class="contact-method">
+                    <h3>Call Us</h3>
+                    <p>Speak directly with a support agent</p>
+                    <a href="tel:+254717140342" class="contact-link">+254 717 140 342</a>
+                </div>
+                <div class="contact-method">
+                    <h3>Email Us</h3>
+                    <p>Send us a message and we'll respond quickly</p>
+                    <a href="mailto:entreprenuerridicular@gmail.com" class="contact-link">galaxystore@gmail.com</a>
+                </div>
+                <div class="contact-method">
+                    <h3>WhatsApp</h3>
+                    <p>Chat with us on WhatsApp for quick support</p>
+                    <a href="https://wa.me/254717140342" class="contact-link">Start Chat</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // FAQ Accordion functionality
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', () => {
+            const item = question.parentNode;
+            const isActive = item.classList.contains('active');
+            
+            // Close all other FAQs
+            document.querySelectorAll('.faq-item').forEach(faq => {
+                if (faq !== item) {
+                    faq.classList.remove('active');
+                }
+            });
+            
+            // Toggle current FAQ
+            item.classList.toggle('active');
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.querySelector('#supportSearch');
+    const searchButton = document.querySelector('#searchSupportBtn');
+    
+    function performSearch() {
+        const searchTerm = searchInput.value.trim();
+        const faqItems = document.querySelectorAll('.faq-item');
+        
+        if (searchTerm) {
+            let hasResults = false;
+            
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question').textContent.toLowerCase();
+                const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
+                const originalQuestion = question.replace(/[+-]/g, '').trim();
+                
+                if (originalQuestion.includes(searchTerm.toLowerCase()) || 
+                    answer.includes(searchTerm.toLowerCase())) {
+                    item.style.display = 'block';
+                    hasResults = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            if (!hasResults) {
+                alert('No matching FAQs found. Please try different keywords or contact our support team.');
+            }
+        } else {
+            // Show all FAQs when search is empty
+            faqItems.forEach(item => {
+                item.style.display = 'block';
+            });
+        }
+    }
+    
+    if (searchButton) {
+        searchButton.addEventListener('click', performSearch);
+    }
+    
+    if (searchInput) {
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performSearch();
+            }
+        });
+    }
+    
+    // Clear search when user clicks clear (optional)
+    if (searchInput) {
+        searchInput.addEventListener('focus', () => {
+            if (searchInput.value) {
+                // Option to clear on focus
+            }
+        });
+    }
+    
+    // Keyboard navigation for FAQ items
+    document.querySelectorAll('.faq-question').forEach((question, index) => {
+        question.setAttribute('tabindex', '0');
+        question.setAttribute('role', 'button');
+        question.setAttribute('aria-expanded', 'false');
+        
+        question.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                question.click();
+            }
+        });
+    });
+    
+    // Update aria-expanded when FAQ toggles
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                const isActive = mutation.target.classList.contains('active');
+                const button = mutation.target.querySelector('.faq-question');
+                if (button) {
+                    button.setAttribute('aria-expanded', isActive);
+                }
+            }
+        });
+    });
+    
+    document.querySelectorAll('.faq-item').forEach((item) => {
+        observer.observe(item, { attributes: true });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load account %}
+
+{% block title %}Confirm Email - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .email-confirm-page {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: var(--gray-100);
+    }
+    
+    .email-confirm-container {
+        max-width: 520px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .email-confirm-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .email-confirm-header {
+        background: var(--primary);
+        padding: 40px 24px;
+        color: var(--white);
+    }
+    
+    .email-confirm-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--white);
+    }
+    
+    .email-confirm-content {
+        padding: 40px 32px;
+    }
+    
+    .email-confirm-content p {
+        color: var(--gray-600);
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 12px 28px;
+        background: var(--primary);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="email-confirm-page">
+    <div class="email-confirm-container">
+        <div class="email-confirm-card">
+            <div class="email-confirm-header">
+                <h1>Confirm Email Address</h1>
+            </div>
+            
+            <div class="email-confirm-content">
+                {% if confirmation %}
+                    {% user_display confirmation.email_address.user as user_display %}
+                    <p>Please confirm that <strong>{{ confirmation.email_address.email }}</strong> is the email address for user <strong>{{ user_display }}</strong>.</p>
+                    
+                    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary">Confirm Email</button>
+                    </form>
+                {% else %}
+                    <p>This email confirmation link is invalid or has already been used.</p>
+                    <a href="{% url 'account_login' %}" class="btn-primary">Return to Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

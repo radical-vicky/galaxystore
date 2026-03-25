@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Your Order - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tracking-page {
+        padding: 60px 0;
+        min-height: 60vh;
+    }
+    
+    .tracking-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 40px;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .tracking-container h1 {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+        letter-spacing: -0.02em;
+    }
+    
+    .tracking-container > p {
+        text-align: center;
+        color: var(--gray-600);
+        margin-bottom: 32px;
+        font-size: 14px;
+    }
+    
+    /* Tracking Form */
+    .tracking-form {
+        margin-bottom: 40px;
+    }
+    
+    .form-group {
+        display: flex;
+        gap: 16px;
+    }
+    
+    .tracking-input {
+        flex: 1;
+        padding: 14px 18px;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    
+    .tracking-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0,102,179,0.1);
+    }
+    
+    .tracking-btn {
+        padding: 14px 28px;
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .tracking-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    
+    /* Tracking Result */
+    .tracking-result {
+        border-top: 1px solid var(--gray-200);
+        padding-top: 32px;
+    }
+    
+    /* Order Info */
+    .order-info {
+        background: var(--gray-100);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 24px;
+    }
+    
+    .order-info h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .order-info p {
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: var(--gray-700);
+    }
+    
+    .order-info p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-processing {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-shipped {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-delivered {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-cancelled {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    /* Shipment Info */
+    .shipment-info {
+        background: var(--gray-100);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        margin-bottom: 24px;
+    }
+    
+    .shipment-info h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--gray-800);
+    }
+    
+    .shipment-info p {
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: var(--gray-700);
+    }
+    
+    .shipment-info p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .tracking-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .tracking-link:hover {
+        text-decoration: underline;
+    }
+    
+    /* Progress Bar */
+    .progress-bar-container {
+        background: var(--gray-200);
+        border-radius: 10px;
+        height: 6px;
+        margin: 20px 0 24px;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        background: var(--primary);
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+    
+    /* Timeline Steps */
+    .timeline-steps {
+        margin: 24px 0;
+    }
+    
+    .timeline-step {
+        display: flex;
+        gap: 16px;
+        position: relative;
+        padding-bottom: 24px;
+    }
+    
+    .timeline-step:last-child {
+        padding-bottom: 0;
+    }
+    
+    .timeline-step::before {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 24px;
+        bottom: 0;
+        width: 2px;
+        background: var(--gray-300);
+    }
+    
+    .timeline-step:last-child::before {
+        display: none;
+    }
+    
+    .timeline-step.completed::before {
+        background: var(--primary);
+    }
+    
+    .step-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--gray-300);
+        border: 2px solid var(--white);
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+    }
+    
+    .timeline-step.completed .step-dot {
+        background: var(--primary);
+    }
+    
+    .step-content {
+        flex: 1;
+    }
+    
+    .step-content h4 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: var(--gray-800);
+    }
+    
+    .step-content p {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin: 0;
+    }
+    
+    /* Tracking Events */
+    .tracking-events {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--gray-200);
+    }
+    
+    .tracking-events h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--gray-800);
+    }
+    
+    .events-list {
+        max-height: 360px;
+        overflow-y: auto;
+    }
+    
+    .event-item {
+        display: flex;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .event-item:last-child {
+        border-bottom: none;
+    }
+    
+    .event-marker {
+        width: 32px;
+        height: 32px;
+        background: var(--gray-100);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: var(--gray-500);
+        flex-shrink: 0;
+    }
+    
+    .event-details {
+        flex: 1;
+    }
+    
+    .event-date {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin-bottom: 4px;
+    }
+    
+    .event-description {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 4px;
+    }
+    
+    .event-location {
+        font-size: 12px;
+        color: var(--gray-500);
+    }
+    
+    /* No Shipment */
+    .no-shipment {
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--gray-500);
+    }
+    
+    .no-shipment p {
+        font-size: 14px;
+        margin: 0;
+    }
+    
+    /* Error State */
+    .tracking-error {
+        text-align: center;
+        padding: 48px 20px;
+    }
+    
+    .tracking-error h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--danger);
+    }
+    
+    .tracking-error p {
+        color: var(--gray-500);
+        font-size: 14px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .tracking-page {
+            padding: 40px 0;
+        }
+        
+        .tracking-container {
+            padding: 28px 20px;
+            margin: 0 16px;
+        }
+        
+        .tracking-container h1 {
+            font-size: 24px;
+        }
+        
+        .form-group {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .tracking-btn {
+            width: 100%;
+        }
+        
+        .order-info, .shipment-info {
+            padding: 16px;
+        }
+        
+        .timeline-step {
+            gap: 12px;
+        }
+        
+        .event-marker {
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .tracking-container h1 {
+            font-size: 22px;
+        }
+        
+        .step-content h4 {
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tracking-page">
+    <div class="container">
+        <div class="tracking-container">
+            <h1>Track Your Order</h1>
+            <p>Enter your order number to track your package</p>
+            
+            <form method="get" action="{% url 'tracking' %}" class="tracking-form">
+                <div class="form-group">
+                    <input type="text" name="order_number" placeholder="Enter order number (e.g., ORD-XXXXXXX)" 
+                           value="{{ order_number }}" required class="tracking-input">
+                    <button type="submit" class="tracking-btn">Track Order</button>
+                </div>
+            </form>
+            
+            {% if order %}
+            <div class="tracking-result">
+                <div class="order-info">
+                    <h3>Order #{{ order.order_number }}</h3>
+                    <p><strong>Placed on:</strong> {{ order.created_at|date:"F j, Y" }}</p>
+                    <p><strong>Total:</strong> Ksh {{ order.total|floatformat:0 }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="status-badge status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+                
+                {% if shipment %}
+                <div class="shipment-info">
+                    <h3>Shipping Information</h3>
+                    <p><strong>Carrier:</strong> {{ shipment.courier.name|default:"Processing" }}</p>
+                    {% if shipment.tracking_number %}
+                    <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
+                    {% if shipment.courier.tracking_url %}
+                    <p><a href="{{ shipment.courier.get_tracking_url|default:'#' }}" target="_blank" class="tracking-link">Track with carrier →</a></p>
+                    {% endif %}
+                    {% endif %}
+                    {% if shipment.estimated_delivery %}
+                    <p><strong>Estimated Delivery:</strong> {{ shipment.estimated_delivery|date:"F j, Y" }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="tracking-timeline">
+                    <h3>Shipment Progress</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: {{ shipment.get_progress_percentage }}%"></div>
+                    </div>
+                    
+                    <div class="timeline-steps">
+                        <div class="timeline-step {% if shipment.status != 'pending' %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <h4>Order Confirmed</h4>
+                                <p>{{ order.created_at|date:"F j, Y" }}</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step {% if shipment.status == 'processing' or shipment.status == 'picked_up' or shipment.status == 'in_transit' or shipment.status == 'out_for_delivery' or shipment.status == 'delivered' %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <h4>Processing</h4>
+                                <p>Order is being prepared</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step {% if shipment.status == 'picked_up' or shipment.status == 'in_transit' or shipment.status == 'out_for_delivery' or shipment.status == 'delivered' %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <h4>Shipped</h4>
+                                <p>Order has left the warehouse</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step {% if shipment.status == 'out_for_delivery' or shipment.status == 'delivered' %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <h4>Out for Delivery</h4>
+                                <p>On its way to you</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step {% if shipment.status == 'delivered' %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <div class="step-content">
+                                <h4>Delivered</h4>
+                                <p>Order has been delivered</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if tracking_events %}
+                <div class="tracking-events">
+                    <h3>Tracking History</h3>
+                    <div class="events-list">
+                        {% for event in tracking_events %}
+                        <div class="event-item">
+                            <div class="event-marker">●</div>
+                            <div class="event-details">
+                                <div class="event-date">{{ event.event_date|date:"F j, Y \a\t g:i A" }}</div>
+                                <div class="event-description">{{ event.description }}</div>
+                                {% if event.location %}
+                                <div class="event-location">{{ event.location }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="no-shipment">
+                    <p>Your order is being processed. Shipping information will appear soon.</p>
+                </div>
+                {% endif %}
+            </div>
+            {% elif order_number %}
+            <div class="tracking-error">
+                <h3>Order Not Found</h3>
+                <p>We couldn't find an order with that number. Please check and try again.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

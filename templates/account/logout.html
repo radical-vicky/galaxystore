@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign Out - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .logout-page {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: var(--gray-100);
+    }
+    
+    .logout-container {
+        max-width: 480px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .logout-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .logout-header {
+        background: var(--primary);
+        padding: 40px 24px;
+        color: var(--white);
+    }
+    
+    .logout-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--white);
+    }
+    
+    .logout-header p {
+        font-size: 14px;
+        opacity: 0.85;
+        margin: 0;
+    }
+    
+    .logout-content {
+        padding: 40px 32px;
+    }
+    
+    .logout-content p {
+        color: var(--gray-600);
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 32px;
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+    }
+    
+    .btn-logout {
+        padding: 12px 28px;
+        background: var(--danger);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-logout:hover {
+        background: #c82333;
+        transform: translateY(-1px);
+    }
+    
+    .btn-cancel {
+        padding: 12px 28px;
+        background: transparent;
+        border: 1px solid var(--gray-300);
+        color: var(--gray-700);
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-cancel:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--gray-50);
+    }
+    
+    @media (max-width: 576px) {
+        .logout-content {
+            padding: 32px 24px;
+        }
+        
+        .btn-group {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .btn-logout, .btn-cancel {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="logout-page">
+    <div class="logout-container">
+        <div class="logout-card">
+            <div class="logout-header">
+                <h1>Sign Out</h1>
+                <p>Are you sure you want to leave?</p>
+            </div>
+            
+            <div class="logout-content">
+                <p>You are about to sign out of your account. Any unsaved changes will be lost.</p>
+                
+                <form method="post" action="{% url 'account_logout' %}">
+                    {% csrf_token %}
+                    {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                    {% endif %}
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn-logout">Yes, Sign Out</button>
+                        <a href="{% url 'home' %}" class="btn-cancel">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

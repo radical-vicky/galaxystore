@@ -1,0 +1,1013 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
+    <meta name="description" content="Galaxy Store - Premium products for modern living">
+    <meta name="keywords" content="ecommerce, shop, products, online store, galaxy store">
+    <meta name="author" content="Galaxy Store">
+    <meta name="theme-color" content="#0066B3">
+    <title>{% block title %}Galaxy Store{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Slick Carousel -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        /* ===================================
+            UX IMPROVED DESIGN SYSTEM
+        =================================== */
+        
+        :root {
+            --primary: #0066B3;
+            --primary-dark: #004C8C;
+            --primary-light: #4A90E2;
+            --secondary: #00B4D8;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --white: #ffffff;
+            --light: #f8f9fa;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-100);
+            color: var(--gray-800);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        
+        /* Container */
+        .container {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+        
+        @media (min-width: 576px) {
+            .container {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 8px 0;
+            font-size: 12px;
+        }
+        
+        .top-bar .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .top-bar-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+        }
+        
+        .top-bar-info span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .top-bar-links {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .top-bar-links a {
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+        }
+        
+        .top-bar-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        @media (min-width: 768px) {
+            .top-bar .container {
+                justify-content: space-between;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .top-bar-info span:first-child,
+            .top-bar-info span:nth-child(2) {
+                display: none;
+            }
+        }
+        
+        /* Main Header */
+        .main-header {
+            background: var(--white);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .header-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        
+        .logo a {
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @media (min-width: 576px) {
+            .logo a {
+                font-size: 24px;
+            }
+        }
+        
+        /* Menu Toggle */
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--gray-700);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            display: block;
+            min-width: 44px;
+            min-height: 44px;
+        }
+        
+        .menu-toggle:hover {
+            background: var(--gray-100);
+        }
+        
+        @media (min-width: 992px) {
+            .menu-toggle {
+                display: none;
+            }
+        }
+        
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-icon {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--gray-700);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            min-width: 40px;
+            min-height: 40px;
+        }
+        
+        .action-icon:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+        
+        .badge-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 5px;
+            border-radius: 50%;
+            min-width: 18px;
+            text-align: center;
+        }
+        
+        /* Search Section */
+        .search-section {
+            background: var(--white);
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,102,179,0.1);
+        }
+        
+        .search-btn {
+            padding: 0 20px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .search-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        @media (min-width: 768px) {
+            .search-section {
+                padding: 16px 0;
+                display: block !important;
+            }
+            #searchToggle {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .search-section {
+                display: none;
+            }
+        }
+        
+        /* Desktop Navigation */
+        .desktop-nav {
+            display: none;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 30px;
+        }
+        
+        @media (min-width: 992px) {
+            .desktop-nav {
+                display: flex;
+                align-items: center;
+            }
+            
+            .desktop-nav li a {
+                text-decoration: none;
+                color: var(--gray-700);
+                font-weight: 500;
+                transition: var(--transition);
+                position: relative;
+                padding: 8px 0;
+                display: inline-block;
+            }
+            
+            .desktop-nav li a::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 0;
+                height: 2px;
+                background: var(--primary);
+                transition: var(--transition);
+            }
+            
+            .desktop-nav li a:hover::after,
+            .desktop-nav li.active a::after {
+                width: 100%;
+            }
+            
+            .desktop-nav li a:hover,
+            .desktop-nav li.active a {
+                color: var(--primary);
+            }
+        }
+        
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            max-width: 320px;
+            height: 100vh;
+            background: var(--white);
+            z-index: 2000;
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .mobile-nav.open {
+            left: 0;
+        }
+        
+        .mobile-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .mobile-nav-header h3 {
+            font-size: 18px;
+            margin: 0;
+            color: var(--primary);
+        }
+        
+        .close-nav {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray-600);
+            min-width: 44px;
+            min-height: 44px;
+        }
+        
+        .mobile-nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .mobile-nav-links li {
+            margin-bottom: 15px;
+        }
+        
+        .mobile-nav-links a {
+            display: block;
+            padding: 12px 0;
+            color: var(--gray-700);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .mobile-nav-links a:hover,
+        .mobile-nav-links a.active {
+            color: var(--primary);
+            padding-left: 8px;
+        }
+        
+        .user-menu-mobile {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+        }
+        
+        .user-info i {
+            font-size: 40px;
+            color: var(--primary);
+        }
+        
+        .user-details h4 {
+            font-size: 16px;
+            margin: 0;
+        }
+        
+        .user-details p {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        .mobile-nav-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1400;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        /* Toast Notification */
+        .cart-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 2000;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .cart-notification.show {
+            display: flex;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Messages */
+        .messages-container {
+            margin: 16px auto;
+            padding: 0 16px;
+        }
+        
+        .alert {
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--gray-900);
+            color: var(--white);
+            padding: 40px 0 20px;
+            margin-top: 40px;
+        }
+        
+        .footer h4 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 8px;
+        }
+        
+        .footer h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: var(--primary);
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: var(--white);
+            padding-left: 5px;
+        }
+        
+        .newsletter-form {
+            display: flex;
+            margin-top: 10px;
+        }
+        
+        .newsletter-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+            font-size: 13px;
+        }
+        
+        .newsletter-btn {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+        }
+        
+        @media (min-width: 768px) {
+            .footer {
+                padding: 60px 0 30px;
+            }
+        }
+        
+        /* Utility */
+        .text-primary-custom {
+            color: var(--primary);
+        }
+        
+        .section {
+            padding: 40px 0;
+        }
+        
+        @media (min-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+        }
+        
+        /* Focus States */
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+        
+        /* Loading State */
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-left: -8px;
+            margin-top: -8px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+    <div class="container">
+        <div class="top-bar-info">
+            <span><i class="fas fa-truck"></i> Free Shipping</span>
+            <span><i class="fas fa-undo-alt"></i> 30-Day Returns</span>
+            <span><i class="fas fa-headset"></i> 24/7 Support</span>
+        </div>
+        <div class="top-bar-links">
+            <a href="{% url 'tracking' %}">Track Order</a>
+            <a href="{% url 'support' %}">Help</a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Header -->
+<div class="main-header">
+    <div class="container">
+        <div class="header-wrapper">
+            <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="logo">
+                <a href="{% url 'home' %}">Galaxy<span style="color: var(--primary);">Store</span></a>
+            </div>
+            
+            <div class="header-actions">
+                <button class="action-icon" id="searchToggle" aria-label="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+                <!-- CART LINK - WORKING -->
+                <a href="{% url 'cart' %}" class="action-icon" id="cartLink">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="badge-count" id="cartCount">{{ cart_count|default:"0" }}</span>
+                </a>
+                <div class="d-none d-md-block">
+                    {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="action-icon dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'my_account' %}"><i class="fas fa-user me-2"></i> My Account</a></li>
+                            <li><a class="dropdown-item" href="{% url 'my_orders' %}"><i class="fas fa-box me-2"></i> My Orders</a></li>
+                            <li><a class="dropdown-item" href="{% url 'wishlist' %}"><i class="fas fa-heart me-2"></i> Wishlist</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'account_logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'account_login' %}" class="action-icon">
+                        <i class="fas fa-user"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Section -->
+<div class="search-section" id="searchSection">
+    <div class="container">
+        <form action="{% url 'products' %}" method="get" class="search-form">
+            <input type="text" name="search" placeholder="Search products..." class="search-input" value="{{ request.GET.search }}">
+            <button type="submit" class="search-btn">Search</button>
+        </form>
+    </div>
+</div>
+
+<!-- Desktop Navigation -->
+<div class="container d-none d-lg-block py-3">
+    <ul class="desktop-nav">
+        <li class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            <a href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
+            <a href="{% url 'products' %}">Shop</a>
+        </li>
+        <li><a href="{% url 'products' %}?sort=sale">Hot Deals</a></li>
+        <li><a href="{% url 'categories' %}">Categories</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+        <li><a href="{% url 'support' %}">Support</a></li>
+    </ul>
+</div>
+
+<!-- Mobile Navigation Drawer -->
+<div class="mobile-nav" id="mobileNav">
+    <div class="mobile-nav-header">
+        <h3>Menu</h3>
+        <button class="close-nav" id="closeNav"><i class="fas fa-times"></i></button>
+    </div>
+    <ul class="mobile-nav-links">
+        <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+        <li><a href="{% url 'products' %}" class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">Shop</a></li>
+        <li><a href="{% url 'products' %}?sort=sale">Hot Deals</a></li>
+        <li><a href="{% url 'categories' %}">Categories</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+        <li><a href="{% url 'support' %}">Support</a></li>
+    </ul>
+    
+    {% if user.is_authenticated %}
+    <div class="user-menu-mobile">
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <div class="user-details">
+                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                <p>{{ user.email }}</p>
+            </div>
+        </div>
+        <ul class="mobile-nav-links">
+            <li><a href="{% url 'my_account' %}"><i class="fas fa-user me-2"></i> My Account</a></li>
+            <li><a href="{% url 'my_orders' %}"><i class="fas fa-box me-2"></i> My Orders</a></li>
+            <li><a href="{% url 'wishlist' %}"><i class="fas fa-heart me-2"></i> Wishlist</a></li>
+            <li><a href="{% url 'account_logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+        </ul>
+    </div>
+    {% else %}
+    <div class="mobile-nav-footer">
+        <a href="{% url 'account_login' %}" class="btn btn-primary w-100 mb-2">Login</a>
+        <a href="{% url 'account_signup' %}" class="btn btn-outline-primary w-100">Register</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Messages -->
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Cart Notification -->
+<div class="cart-notification" id="cartNotification">
+    <i class="fas fa-check-circle"></i>
+    <span>Product added to cart!</span>
+</div>
+
+<!-- Main Content -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <h4>About Galaxy Store</h4>
+                <p class="mb-3">Your trusted destination for premium products. Quality, style, and satisfaction guaranteed.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-white"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-white"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'products' %}">Shop All</a></li>
+                    <li><a href="{% url 'categories' %}">Categories</a></li>
+                    <li><a href="{% url 'our_story' %}">Our Story</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <h4>Customer Service</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'returns' %}">Returns & Exchanges</a></li>
+                    <li><a href="{% url 'shipping' %}">Shipping Info</a></li>
+                    <li><a href="{% url 'support' %}">Support Center</a></li>
+                    <li><a href="{% url 'terms' %}">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <h4>Newsletter</h4>
+                <p>Get exclusive offers</p>
+                <form action="{% url 'newsletter_subscribe' %}" method="post" class="newsletter-form">
+                    {% csrf_token %}
+                    <input type="email" name="email" placeholder="Your email" class="newsletter-input" required>
+                    <button type="submit" class="newsletter-btn">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} Galaxy Store. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Mobile Menu Toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileNav = document.getElementById('mobileNav');
+    const closeNav = document.getElementById('closeNav');
+    const overlay = document.getElementById('overlay');
+    
+    function openMenu() {
+        mobileNav.classList.add('open');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMenu() {
+        mobileNav.classList.remove('open');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    if (menuToggle) menuToggle.addEventListener('click', openMenu);
+    if (closeNav) closeNav.addEventListener('click', closeMenu);
+    if (overlay) overlay.addEventListener('click', closeMenu);
+    
+    // Search Toggle
+    const searchToggle = document.getElementById('searchToggle');
+    const searchSection = document.getElementById('searchSection');
+    
+    if (searchToggle && window.innerWidth < 768) {
+        searchToggle.addEventListener('click', () => {
+            if (searchSection.style.display === 'none' || getComputedStyle(searchSection).display === 'none') {
+                searchSection.style.display = 'block';
+                searchSection.querySelector('input')?.focus();
+            } else {
+                searchSection.style.display = 'none';
+            }
+        });
+    }
+    
+    // CSRF Token
+    function getCookie(name) {
+        let value = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    value = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return value;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    // Add to Cart Function
+    window.addToCart = function(productId, quantity = 1) {
+        const btn = event?.target?.closest('button');
+        if (btn) {
+            btn.classList.add('btn-loading');
+            btn.disabled = true;
+        }
+        
+        fetch('/add-to-cart/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('cartCount').textContent = data.cart_count;
+                showNotification();
+                if (btn) {
+                    btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+                    setTimeout(() => {
+                        btn.innerHTML = '<i class="fas fa-shopping-cart"></i> Add to Cart';
+                        btn.classList.remove('btn-loading');
+                        btn.disabled = false;
+                    }, 1500);
+                }
+            } else {
+                if (btn) {
+                    btn.classList.remove('btn-loading');
+                    btn.disabled = false;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            if (btn) {
+                btn.classList.remove('btn-loading');
+                btn.disabled = false;
+            }
+        });
+    }
+    
+    function showNotification() {
+        const notification = document.getElementById('cartNotification');
+        notification.classList.add('show');
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+    
+    // Auto-dismiss messages
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    }, 1000);
+    
+    // Close on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (mobileNav?.classList.contains('open')) closeMenu();
+        }
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

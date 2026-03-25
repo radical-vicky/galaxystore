@@ -1,0 +1,512 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - Galaxy Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Page Header */
+    .page-header {
+        background: var(--primary);
+        padding: 48px 0;
+        text-align: center;
+    }
+    
+    .page-header h2 {
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .breadcrumb {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        font-size: 14px;
+    }
+    
+    .breadcrumb li {
+        margin: 0 8px;
+    }
+    
+    .breadcrumb li a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+    
+    .breadcrumb li a:hover {
+        color: var(--white);
+    }
+    
+    .breadcrumb li:not(:last-child):after {
+        content: '/';
+        margin-left: 12px;
+        color: rgba(255,255,255,0.6);
+    }
+    
+    @media (min-width: 768px) {
+        .page-header {
+            padding: 60px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 32px;
+        }
+    }
+    
+    /* Contact Section */
+    .contact {
+        padding: 48px 0;
+    }
+    
+    .contact-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+    
+    @media (min-width: 768px) {
+        .contact {
+            padding: 60px 0;
+        }
+        
+        .contact-container {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+    }
+    
+    /* Contact Info Card */
+    .contact-info {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .contact-info h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .info-item {
+        margin-bottom: 28px;
+    }
+    
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .info-item h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-item p {
+        font-size: 15px;
+        color: var(--gray-600);
+        line-height: 1.5;
+        margin: 0;
+    }
+    
+    .info-item p + p {
+        margin-top: 4px;
+    }
+    
+    /* Contact Form Card */
+    .contact-form {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .contact-form h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--gray-700);
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        transition: all 0.2s;
+        font-family: inherit;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0,102,179,0.1);
+    }
+    
+    .form-group select {
+        cursor: pointer;
+        background: var(--white);
+    }
+    
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 14px 20px;
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 8px;
+    }
+    
+    .submit-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+    
+    .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Loading State */
+    .btn-loading {
+        position: relative;
+        pointer-events: none;
+    }
+    
+    .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Success Message */
+    .success-message {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        font-size: 14px;
+        border: 1px solid #c8e6c9;
+    }
+    
+    .error-message {
+        background: #ffebee;
+        color: #c62828;
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        margin-bottom: 20px;
+        font-size: 14px;
+        border: 1px solid #ffcdd2;
+    }
+    
+    /* Map Section */
+    .map-section {
+        margin-top: 48px;
+    }
+    
+    .map-container {
+        background: var(--gray-100);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        min-height: 320px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+    
+    .map-placeholder {
+        padding: 48px;
+        color: var(--gray-500);
+    }
+    
+    .map-placeholder p {
+        margin-top: 12px;
+        font-size: 14px;
+    }
+    
+    @media (min-width: 768px) {
+        .map-container {
+            min-height: 380px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .contact-info,
+        .contact-form {
+            padding: 24px;
+        }
+        
+        .info-item h4 {
+            font-size: 13px;
+        }
+        
+        .info-item p {
+            font-size: 14px;
+        }
+        
+        .submit-btn {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h2>Contact Us</h2>
+        <ul class="breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>Contact</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Contact Section -->
+<section class="contact">
+    <div class="container">
+        <div class="contact-container">
+            <!-- Contact Information -->
+            <div class="contact-info">
+                <h3>Get In Touch</h3>
+                
+                <div class="info-item">
+                    <h4>Location</h4>
+                    <p>Mama Kiki Street, Ruiru</p>
+                    <p>Drive A, Nyeri Town</p>
+                </div>
+                
+                <div class="info-item">
+                    <h4>Phone</h4>
+                    <p>+254 796 648 525</p>
+                    <p>+254 746 603 255</p>
+                </div>
+                
+                <div class="info-item">
+                    <h4>Email</h4>
+                    <p>galaxyspace2@gmail.com</p>
+                </div>
+                
+                <div class="info-item">
+                    <h4>Hours of Operation</h4>
+                    <p>Monday - Friday: 11:00 AM - 5:00 PM</p>
+                    <p>Saturday: 11:00 AM - 4:00 PM</p>
+                    <p>Sunday: Closed</p>
+                </div>
+            </div>
+            
+            <!-- Contact Form -->
+            <div class="contact-form">
+                <h3>Send a Message</h3>
+                
+                {% if messages %}
+                <div>
+                    {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <form method="post" action="{% url 'contact' %}" id="contactForm">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required placeholder="your@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <input type="text" id="subject" name="subject" required placeholder="What is this regarding?">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="department">Department *</label>
+                        <select id="department" name="department" required>
+                            <option value="">Select a department</option>
+                            <option value="sales">Sales</option>
+                            <option value="support">Technical Support</option>
+                            <option value="billing">Billing</option>
+                            <option value="general">General Inquiry</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message *</label>
+                        <textarea id="message" name="message" rows="5" required placeholder="How can we help you?"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Map Section -->
+        <div class="map-section">
+            <div class="map-container">
+                <div class="map-placeholder">
+                    <p>Map View</p>
+                    <p style="font-size: 13px; margin-top: 8px;">Interactive map will be available soon</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form validation and submission
+    const form = document.getElementById('contactForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Validate full name
+            const name = document.getElementById('name').value.trim();
+            if (name.length < 2) {
+                e.preventDefault();
+                alert('Please enter your full name');
+                document.getElementById('name').focus();
+                return false;
+            }
+            
+            // Validate email format
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailRegex.test(email)) {
+                e.preventDefault();
+                alert('Please enter a valid email address');
+                document.getElementById('email').focus();
+                return false;
+            }
+            
+            // Validate subject
+            const subject = document.getElementById('subject').value.trim();
+            if (subject.length < 3) {
+                e.preventDefault();
+                alert('Please enter a subject for your message');
+                document.getElementById('subject').focus();
+                return false;
+            }
+            
+            // Validate department
+            const department = document.getElementById('department').value;
+            if (!department) {
+                e.preventDefault();
+                alert('Please select a department');
+                document.getElementById('department').focus();
+                return false;
+            }
+            
+            // Validate message
+            const message = document.getElementById('message').value.trim();
+            if (message.length < 10) {
+                e.preventDefault();
+                alert('Please enter a message (at least 10 characters)');
+                document.getElementById('message').focus();
+                return false;
+            }
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Sending...';
+            submitBtn.classList.add('btn-loading');
+        });
+    }
+    
+    // Auto-reset button if form submission fails
+    window.addEventListener('pageshow', function() {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Send Message';
+            submitBtn.classList.remove('btn-loading');
+        }
+    });
+    
+    // Auto-capitalize first letter of name fields
+    const nameInput = document.getElementById('name');
+    if (nameInput) {
+        nameInput.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = this.value.split(' ').map(word => 
+                    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                ).join(' ');
+            }
+        });
+    }
+    
+    // Prevent double submission
+    let isSubmitting = false;
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (isSubmitting) {
+                e.preventDefault();
+                return false;
+            }
+            isSubmitting = true;
+        });
+    }
+</script>
+{% endblock %}
